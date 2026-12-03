@@ -65,6 +65,7 @@ const DevotionResourcePage = () => {
   const [error, setError] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [playlistDialogOpen, setPlaylistDialogOpen] = useState(false);
+  const [playlistAudioFileId, setPlaylistAudioFileId] = useState<string | undefined>();
   const { hasAccess, tierName, subscriptionStatus, loading: tierLoading } = useTierAccess();
 
   useRecordLastActivity('resource', {
@@ -735,7 +736,7 @@ const DevotionResourcePage = () => {
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => setPlaylistDialogOpen(true)}
+                    onClick={() => { setPlaylistAudioFileId(af.id); setPlaylistDialogOpen(true); }}
                   >
                     <ListMusic className="w-4 h-4 mr-2" />
                     Add to Playlist
@@ -772,7 +773,7 @@ const DevotionResourcePage = () => {
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => setPlaylistDialogOpen(true)}
+                  onClick={() => { setPlaylistAudioFileId(undefined); setPlaylistDialogOpen(true); }}
                 >
                   <ListMusic className="w-4 h-4 mr-2" />
                   Add to Playlist
@@ -815,7 +816,7 @@ const DevotionResourcePage = () => {
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => setPlaylistDialogOpen(true)}
+                        onClick={() => { setPlaylistAudioFileId(undefined); setPlaylistDialogOpen(true); }}
                       >
                         <ListMusic className="w-4 h-4 mr-2" />
                         Add to Playlist
@@ -916,11 +917,12 @@ const DevotionResourcePage = () => {
         </motion.div>
 
         {/* Playlist Dialog */}
-        {resource && (resource.secondary_audio_url || (resource.main_media_kind === 'file' && resource.main_media_file_url)) && (
+        {resource && (audioFiles.length > 0 || resource.secondary_audio_url || (resource.main_media_kind === 'file' && resource.main_media_file_url)) && (
           <AddToPlaylistDialog
             open={playlistDialogOpen}
             onOpenChange={setPlaylistDialogOpen}
             resourceId={resource.id}
+            audioFileId={playlistAudioFileId}
             resourceTitle={resource.title}
           />
         )}

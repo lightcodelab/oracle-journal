@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -17,6 +17,8 @@ interface AddToPlaylistDialogProps {
   onOpenChange: (open: boolean) => void;
   resourceId?: string;
   lessonId?: string;
+  /** The specific audio file chosen on the page, when it has several */
+  audioFileId?: string;
   resourceTitle: string;
 }
 
@@ -25,6 +27,7 @@ const AddToPlaylistDialog = ({
   onOpenChange,
   resourceId,
   lessonId,
+  audioFileId,
   resourceTitle,
 }: AddToPlaylistDialogProps) => {
   const { playlists, loading, createPlaylist, addTrackToPlaylist } = usePlaylists();
@@ -33,9 +36,11 @@ const AddToPlaylistDialog = ({
   const [adding, setAdding] = useState<string | null>(null);
   const [added, setAdded] = useState<Set<string>>(new Set());
 
+  useEffect(() => { setAdded(new Set()); }, [audioFileId, resourceId, lessonId]);
+
   const handleAdd = async (playlistId: string) => {
     setAdding(playlistId);
-    await addTrackToPlaylist(playlistId, resourceId, lessonId);
+    await addTrackToPlaylist(playlistId, resourceId, lessonId, audioFileId);
     setAdded(prev => new Set(prev).add(playlistId));
     setAdding(null);
   };
@@ -44,7 +49,7 @@ const AddToPlaylistDialog = ({
     if (!newName.trim()) return;
     const playlist = await createPlaylist(newName.trim());
     if (playlist) {
-      await addTrackToPlaylist(playlist.id, resourceId, lessonId);
+      await addTrackToPlaylist(playlist.id, resourceId, lessonId, audioFileId);
       setAdded(prev => new Set(prev).add(playlist.id));
       setNewName('');
       setShowCreate(false);

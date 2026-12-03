@@ -30,3 +30,4 @@
 
 - Door section placement uses the shared doorSections catalogue and existing content location IDs (including nullable deck placement); all editors and navigation resolve the Door from that catalogue, preserving legacy placements so content remains reachable.
 - The Door of Communion is temporarily hidden from everyone except admins via COMMUNION_HIDDEN in src/lib/communionVisibility.ts; one switch gates navigation tiles, the /communion + live-session + /my-calendar routes (CommunionRouteGuard in App.tsx), search results, My Calendar menu entries and sales copy. Why: Communion is paused site-wide but must be restorable without rebuilding; flip the flag to false to restore everything.
+- Playlist tracks store the exact chosen audio (resource_audio_file_id / lesson_audio_file_id) and the player prefers it over the page's main audio; why: pages with several audios must add the one the member picked.

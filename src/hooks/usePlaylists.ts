@@ -109,7 +109,7 @@ export const usePlaylists = () => {
     await fetchPlaylists();
   };
 
-  const addTrackToPlaylist = async (playlistId: string, resourceId?: string, lessonId?: string) => {
+  const addTrackToPlaylist = async (playlistId: string, resourceId?: string, lessonId?: string, audioFileId?: string) => {
     // Get current max order
     const { data: existing } = await supabase
       .from('playlist_tracks')
@@ -123,6 +123,10 @@ export const usePlaylists = () => {
     const insertData: any = { playlist_id: playlistId, track_order: nextOrder };
     if (resourceId) insertData.resource_id = resourceId;
     if (lessonId) insertData.lesson_id = lessonId;
+    if (audioFileId) {
+      if (lessonId) insertData.lesson_audio_file_id = audioFileId;
+      else if (resourceId) insertData.resource_audio_file_id = audioFileId;
+    }
 
     const { error } = await supabase
       .from('playlist_tracks')
@@ -187,7 +191,9 @@ export const usePlaylists = () => {
         lessons (
           title,
           audio_url
-        )
+        ),
+        healing_resource_audio_files ( file_url, file_name ),
+        lesson_audio_files ( file_url, file_name )
       `)
       .eq('playlist_id', playlistId)
       .order('track_order', { ascending: true });
@@ -207,7 +213,9 @@ export const usePlaylists = () => {
 
       if (resource) {
         title = resource.title || title;
-        audioUrl = resource.audio_file_url || null;
+        const raf = t.healing_resource_audio_files;
+        if (raf?.file_name) title = `${title} — ${raf.file_name}`;
+        audioUrl = raf?.file_url || resource.audio_file_url || null;
         if (audioUrl && !audioUrl.startsWith('http')) {
           const { data: urlData } = supabase.storage.from('healing-resource-images').getPublicUrl(audioUrl);
           audioUrl = urlData.publicUrl;
@@ -219,7 +227,9 @@ export const usePlaylists = () => {
         }
       } else if (lesson) {
         title = lesson.title || title;
-        audioUrl = lesson.audio_url || null;
+        const laf = t.lesson_audio_files;
+        if (laf?.file_name) title = `${title} — ${laf.file_name}`;
+        audioUrl = laf?.file_url || lesson.audio_url || null;
         if (audioUrl && !audioUrl.startsWith('http') && !audioUrl.startsWith('/')) {
           const { data: urlData } = supabase.storage.from('content-main-media').getPublicUrl(audioUrl);
           audioUrl = urlData.publicUrl;

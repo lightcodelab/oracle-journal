@@ -76,6 +76,7 @@ const DevotionLessonPage = () => {
   const queryClient = useQueryClient();
   const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [playlistDialogOpen, setPlaylistDialogOpen] = useState(false);
+  const [playlistAudioFileId, setPlaylistAudioFileId] = useState<string | undefined>();
   const [downloadingFileUrl, setDownloadingFileUrl] = useState<string | null>(null);
   const [submittingPrompts, setSubmittingPrompts] = useState(false);
   const [promptsSaved, setPromptsSaved] = useState(false);
@@ -555,9 +556,9 @@ const DevotionLessonPage = () => {
               foreignKey="lesson_id"
               legacyAudioUrl={lesson.audio_url}
               delayOffset={0.2}
-              renderActions={() => (
+              renderActions={(af) => (
                 <Button
-                  onClick={() => setPlaylistDialogOpen(true)}
+                  onClick={() => { setPlaylistAudioFileId(af.id || undefined); setPlaylistDialogOpen(true); }}
                   variant="ghost"
                   size="sm"
                   className="text-muted-foreground hover:text-foreground"
@@ -809,11 +810,12 @@ const DevotionLessonPage = () => {
       </div>
 
       {/* Playlist Dialog */}
-      {lesson && lesson.audio_url && (
+      {lesson && (
         <AddToPlaylistDialog
           open={playlistDialogOpen}
           onOpenChange={setPlaylistDialogOpen}
           lessonId={lesson.id}
+          audioFileId={playlistAudioFileId}
           resourceTitle={lesson.title}
         />
       )}

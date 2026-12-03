@@ -5428,8 +5428,10 @@ export type Database = {
         Row: {
           added_at: string
           id: string
+          lesson_audio_file_id: string | null
           lesson_id: string | null
           playlist_id: string
+          resource_audio_file_id: string | null
           resource_id: string | null
           track_order: number
         }
@@ -5437,20 +5439,31 @@ export type Database = {
         Insert: {
           added_at?: string
           id?: string
+          lesson_audio_file_id?: string | null
           lesson_id?: string | null
           playlist_id: string
+          resource_audio_file_id?: string | null
           resource_id?: string | null
           track_order?: number
         }
         Update: {
           added_at?: string
           id?: string
+          lesson_audio_file_id?: string | null
           lesson_id?: string | null
           playlist_id?: string
+          resource_audio_file_id?: string | null
           resource_id?: string | null
           track_order?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "playlist_tracks_lesson_audio_file_id_fkey"
+            columns: ["lesson_audio_file_id"]
+            isOneToOne: false
+            referencedRelation: "lesson_audio_files"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "playlist_tracks_lesson_id_fkey"
             columns: ["lesson_id"]
@@ -5463,6 +5476,13 @@ export type Database = {
             columns: ["playlist_id"]
             isOneToOne: false
             referencedRelation: "playlists"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "playlist_tracks_resource_audio_file_id_fkey"
+            columns: ["resource_audio_file_id"]
+            isOneToOne: false
+            referencedRelation: "healing_resource_audio_files"
             referencedColumns: ["id"]
           },
           {
