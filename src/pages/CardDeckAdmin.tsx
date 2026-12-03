@@ -372,9 +372,9 @@ const CardDeckAdmin = () => {
   const fieldId = (f: FieldDef) => `${f.storage}:${f.key}`;
 
   const visibleFields = useMemo(
-    () => fields.filter((f) => getValue(f).trim() !== '' || addedKeys.includes(fieldId(f))),
+    () => fields.filter((f) => getValue(f).trim() !== '' || addedKeys.includes(fieldId(f)) || (selectedDeck?.name === 'The Sacred Rewrite' && f.key === 'guided_audio_heading')),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [fields, draft, addedKeys],
+    [fields, draft, addedKeys, selectedDeck?.name],
   );
 
   const availableFields = useMemo(
@@ -1163,29 +1163,28 @@ const CardDeckAdmin = () => {
                         minHeight={(f.rows || 6) * 24}
                       />
                     )}
+                    {selectedDeck?.name === 'The Sacred Rewrite' && f.key === 'guided_audio_heading' && <CardGuidedAudioEditor
+                      key={draft.id}
+                      cardId={draft.id}
+                      sections={draft.content_sections || {}}
+                      disabled={saving}
+                      onChange={(url, name) => {
+                        const cardId = draft.id;
+                        setDraft(current => {
+                          if (!current || current.id !== cardId) return current;
+                          const content = current.guided_audio_content;
+                          const clearPlaceholder = !!url && isGuidedAudioPlaceholder(content);
+                          return { ...current,
+                            guided_audio_content: clearPlaceholder ? '' : content,
+                            content_sections: { ...current.content_sections, guided_audio_url: url, guided_audio_name: name,
+                              ...(clearPlaceholder ? { guided_audio_content: '' } : {}) },
+                          };
+                        });
+                      }}
+                    />}
                     {f.helper && <p className="text-xs text-muted-foreground">{f.helper}</p>}
                   </div>
                 ))}
-
-                {selectedDeck?.name === 'The Sacred Rewrite' && <CardGuidedAudioEditor
-                  key={draft.id}
-                  cardId={draft.id}
-                  sections={draft.content_sections || {}}
-                  disabled={saving}
-                  onChange={(url, name) => {
-                    const cardId = draft.id;
-                    setDraft(current => {
-                      if (!current || current.id !== cardId) return current;
-                      const content = current.guided_audio_content;
-                      const clearPlaceholder = !!url && isGuidedAudioPlaceholder(content);
-                      return { ...current,
-                        guided_audio_content: clearPlaceholder ? '' : content,
-                        content_sections: { ...current.content_sections, guided_audio_url: url, guided_audio_name: name,
-                          ...(clearPlaceholder ? { guided_audio_content: '' } : {}) },
-                      };
-                    });
-                  }}
-                />}
 
                 {/* Custom sections */}
                 {customSections.map((section, index) => (
