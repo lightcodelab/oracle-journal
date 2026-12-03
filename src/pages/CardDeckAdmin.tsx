@@ -10,6 +10,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Loader2, Save, ArrowLeft, Plus, ArrowUp, ArrowDown } from 'lucide-react';
 import RichTextEditor from '@/components/admin/RichTextEditor';
+import CardGuidedAudioEditor from '@/components/admin/CardGuidedAudioEditor';
+import { isGuidedAudioPlaceholder } from '@/lib/guidedAudioTodo';
 import { cardImageSrc } from '@/lib/cardImage';
 import { useToast } from '@/hooks/use-toast';
 import ProfileDropdown from '@/components/ProfileDropdown';
@@ -1164,6 +1166,26 @@ const CardDeckAdmin = () => {
                     {f.helper && <p className="text-xs text-muted-foreground">{f.helper}</p>}
                   </div>
                 ))}
+
+                {selectedDeck?.name === 'The Sacred Rewrite' && <CardGuidedAudioEditor
+                  key={draft.id}
+                  cardId={draft.id}
+                  sections={draft.content_sections || {}}
+                  disabled={saving}
+                  onChange={(url, name) => {
+                    const cardId = draft.id;
+                    setDraft(current => {
+                      if (!current || current.id !== cardId) return current;
+                      const content = current.guided_audio_content;
+                      const clearPlaceholder = !!url && isGuidedAudioPlaceholder(content);
+                      return { ...current,
+                        guided_audio_content: clearPlaceholder ? '' : content,
+                        content_sections: { ...current.content_sections, guided_audio_url: url, guided_audio_name: name,
+                          ...(clearPlaceholder ? { guided_audio_content: '' } : {}) },
+                      };
+                    });
+                  }}
+                />}
 
                 {/* Custom sections */}
                 {customSections.map((section, index) => (

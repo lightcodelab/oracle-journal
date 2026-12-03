@@ -17,6 +17,10 @@ describe('parseVideoSource', () => {
 });
 
 describe('playlistInsertColumns', () => {
+  it('stores a card clearing separately from the card video', () => {
+    expect(playlistInsertColumns({ mediaKind: 'audio', cardId: 'card-2' }))
+      .toEqual({ media_kind: 'audio', card_id: 'card-2' });
+  });
   it('keeps the exact audio chosen on a page', () => {
     expect(playlistInsertColumns({ mediaKind: 'audio', resourceId: 'r', audioFileId: 'a2' }))
       .toEqual({ media_kind: 'audio', resource_id: 'r', resource_audio_file_id: 'a2' });

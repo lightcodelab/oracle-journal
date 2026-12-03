@@ -62,6 +62,7 @@ interface CourseLessonEditorProps {
 
 interface AudioFile {
   id?: string;
+  source_card_id?: string | null;
   file_url: string;
   file_name: string;
   display_order: number;
@@ -137,7 +138,7 @@ const LessonEditorPanel = ({
         .order('display_order')
         .then(({ data }) => {
           if (data && data.length > 0) {
-            setAudioFiles(data.map(a => ({ id: a.id, file_url: a.file_url, file_name: a.file_name, display_order: a.display_order })));
+            setAudioFiles(data.map(a => ({ id: a.id, source_card_id: a.source_card_id, file_url: a.file_url, file_name: a.file_name, display_order: a.display_order })));
           } else if (lesson.audio_url) {
             // Legacy fallback
             setAudioFiles([{ file_url: lesson.audio_url, file_name: lesson.audio_url.split('/').pop() || 'Audio', display_order: 0 }]);
@@ -147,7 +148,7 @@ const LessonEditorPanel = ({
   }, [expanded, lesson.id]);
 
   const getAudioPublicUrl = (path: string) => {
-    if (path.startsWith('http')) return path;
+    if (path.startsWith('http') || path.startsWith('/')) return path;
     if (path.startsWith('/')) return path;
     return supabase.storage.from('content-main-media').getPublicUrl(path).data.publicUrl;
   };
@@ -598,16 +599,34 @@ const CourseLessonEditor = ({ courseId }: CourseLessonEditorProps) => {
 
     // Save audio files
     if (lessonAudioFiles) {
-      await supabase.from('lesson_audio_files').delete().eq('lesson_id', id);
-      if (lessonAudioFiles.length > 0) {
-        await supabase.from('lesson_audio_files').insert(
-          lessonAudioFiles.map((af, idx) => ({
+      const { error: deleteError } = await supabase.from('lesson_audio_files').delete().eq('lesson_id', id).is('source_card_id', null);
+      if (deleteError) {
+        toast({ title: 'Audio save failed', description: deleteError.message, variant: 'destructive' });
+        return;
+      }
+      const independentAudios = lessonAudioFiles.map((af, idx) => ({ ...af, display_order: idx })).filter(af => !af.source_card_id);
+      if (independentAudios.length > 0) {
+        const { error: insertError } = await supabase.from('lesson_audio_files').insert(
+          independentAudios.map((af) => ({
             lesson_id: id,
             file_url: af.file_url,
             file_name: af.file_name,
-            display_order: idx,
+            display_order: af.display_order,
           }))
         );
+        if (insertError) {
+          toast({ title: 'Audio save failed', description: insertError.message, variant: 'destructive' });
+          return;
+        }
+      }
+      // Card-linked recordings retain their IDs and source; only their lesson ordering changes here.
+      for (const [index, af] of lessonAudioFiles.entries()) {
+        if (!af.source_card_id || !af.id) continue;
+        const { error: orderError } = await supabase.from('lesson_audio_files').update({ display_order: index }).eq('id', af.id).eq('lesson_id', id);
+        if (orderError) {
+          toast({ title: 'Audio save failed', description: orderError.message, variant: 'destructive' });
+          return;
+        }
       }
     }
 

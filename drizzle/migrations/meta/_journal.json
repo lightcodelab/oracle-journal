@@ -463,6 +463,13 @@
       "when": 1796260314731,
       "tag": "0065_playlist_videos_and_ritual_card_videos",
       "breakpoints": true
+    },
+    {
+      "idx": 66,
+      "version": "7",
+      "when": 1796261978254,
+      "tag": "0066_sync_sacred_rewrite_guided_audio",
+      "breakpoints": true
     }
   ]
 }

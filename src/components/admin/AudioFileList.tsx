@@ -4,6 +4,7 @@ import { ArrowUp, ArrowDown, X, Music } from 'lucide-react';
 
 export interface AudioFileItem {
   id?: string;
+  source_card_id?: string | null;
   file_url: string;
   file_name: string;
   display_order: number;
@@ -78,6 +79,8 @@ const AudioFileList = ({ audioFiles, onChange, getPublicUrl }: AudioFileListProp
           <div className="flex-1 min-w-0">
             <Input
               value={af.file_name}
+              disabled={!!af.source_card_id}
+              title={af.source_card_id ? 'Edit this clearing in the Card Deck Editor' : undefined}
               onChange={(e) => rename(idx, e.target.value)}
               className="mb-1 text-sm h-8"
               placeholder="Display name"
@@ -89,6 +92,8 @@ const AudioFileList = ({ audioFiles, onChange, getPublicUrl }: AudioFileListProp
             type="button"
             variant="ghost"
             size="sm"
+            disabled={!!af.source_card_id}
+            title={af.source_card_id ? 'Remove this clearing in the Card Deck Editor' : undefined}
             onClick={() => remove(idx)}
           >
             <X className="w-4 h-4 text-destructive" />

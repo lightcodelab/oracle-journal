@@ -1,5 +1,7 @@
 # Project Architecture Rules
 
+- Sacred Rewrite guided recordings use content_sections guided_audio_url/name; a dedicated trigger upserts only the source-card-linked companion audio row. Why: card replacements stay aligned with lessons without overwriting independently managed lesson media, and playlists resolve the current card recording through existing card access rules.
+
 - Renewal access uses the database renewal_window_open rule and polling member state; overdue accounts redirect to billing while authentication remains independent. Why: deadlines apply consistently without deleting accounts or trusting stale profile status.
 - Membership checkout serializes requests per owner/environment, checks canonical Stripe subscriptions and reuses open sessions; manual payment opens an owner-verified existing hosted invoice. Why: renewal recovery must not create a second subscription or charge outside Stripe's invoice balance.
 
@@ -32,3 +34,4 @@
 - The Door of Communion is temporarily hidden from everyone except admins via COMMUNION_HIDDEN in src/lib/communionVisibility.ts; one switch gates navigation tiles, the /communion + live-session + /my-calendar routes (CommunionRouteGuard in App.tsx), search results, My Calendar menu entries and sales copy. Why: Communion is paused site-wide but must be restorable without rebuilding; flip the flag to false to restore everything.
 - Playlist tracks carry media_kind (audio/video) plus a source (healing resource, content resource, lesson or card) and, for audio, the exact chosen file; the player resolves media from the source at play time via src/lib/playlistMedia.ts. Why: members pick exact audios, mix audio and video, and never gain access beyond the source's own rules.
 - Card clearing videos join rituals as resource steps with resource_source 'card_video' and play inline in the visit; why: reuses the existing step snapshot flow without a new step kind.
+- Companion lesson editing retains card-linked audio row IDs and allows only reordering there; replacements and removals belong to the card editor. Why: lesson saves must not detach card synchronisation or invalidate existing playlist references.

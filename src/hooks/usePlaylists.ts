@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { parseVideoSource, playlistInsertColumns, PlaylistItemRef, VideoSource } from '@/lib/playlistMedia';
+import { getCardGuidedAudio } from '@/lib/cardGuidedAudio';
 
 export interface Playlist {
   id: string;
@@ -226,8 +227,14 @@ export const usePlaylists = () => {
       let imageUrl: string | null = null;
 
       if (card) {
-        title = `${card.card_title || 'Card'} — Clearing Video`;
-        video = parseVideoSource(card.content_sections?.vimeo_video);
+        if (mediaKind === 'audio') {
+          const clearing = getCardGuidedAudio(card.content_sections);
+          title = `${card.card_title || 'Card'} — ${clearing.name}`;
+          audioUrl = clearing.url || null;
+        } else {
+          title = `${card.card_title || 'Card'} — Clearing Video`;
+          video = parseVideoSource(card.content_sections?.vimeo_video);
+        }
       } else if (content) {
         title = content.title || title;
         imageUrl = pub('content-thumbnails', content.thumbnail_url);

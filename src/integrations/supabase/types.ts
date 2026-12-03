@@ -3623,6 +3623,7 @@ export type Database = {
           file_url: string
           id: string
           lesson_id: string
+          source_card_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -3632,6 +3633,7 @@ export type Database = {
           file_url: string
           id?: string
           lesson_id: string
+          source_card_id?: string | null
         }
         Update: {
           created_at?: string
@@ -3640,6 +3642,7 @@ export type Database = {
           file_url?: string
           id?: string
           lesson_id?: string
+          source_card_id?: string | null
         }
         Relationships: [
           {
@@ -3647,6 +3650,13 @@ export type Database = {
             columns: ["lesson_id"]
             isOneToOne: false
             referencedRelation: "lessons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lesson_audio_files_source_card_id_fkey"
+            columns: ["source_card_id"]
+            isOneToOne: false
+            referencedRelation: "cards"
             referencedColumns: ["id"]
           },
         ]

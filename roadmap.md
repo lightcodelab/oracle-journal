@@ -104,3 +104,9 @@
 - [x] Show the whole photo with no trimming at any screen width
 - [x] Place Join The Temple and Create your Account side by side with the photo full width underneath
 - [x] Verify the photo is uncropped and the edit control works on phone, tablet and desktop widths
+
+## Sacred Rewrite clearing audio
+- [x] Upload both batches and allocate all 63 recordings by card number; preserve card titles (confirmed)
+- [x] Add Guided Audio Journey player, playlist support and card editor upload/preview/download
+- [x] Synchronise clearing audio to companion lessons without replacing other lesson audio
+- [x] Verify card editor upload/save/download, card and playlist playback, companion playback/save, phone/desktop layouts and all 63 MP3 files

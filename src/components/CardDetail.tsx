@@ -23,6 +23,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Link } from "react-router-dom";
 import { fetchCardResourceLinks, fetchLinkableResources, linkKey, type LinkableResource } from "@/lib/cardResourceLinks";
 import { cardImageSrc } from "@/lib/cardImage";
+import { getCardGuidedAudio, guidedAudioDescription } from '@/lib/cardGuidedAudio';
 
 
 interface CardDetailProps {
@@ -88,6 +89,7 @@ export const CardDetail = ({ card, onDrawAnother, hasPremiumAccess = false, isSt
   const { isAdmin } = useAuth();
   const guidedAudio = getContent('guided_audio_content');
   const guidedAudioIsTodo = isGuidedAudioPlaceholder(guidedAudio);
+  const clearingAudio = getCardGuidedAudio(card.content_sections);
 
   // Find the matching Companion Course lesson for this card (Sacred Rewrite only).
   useEffect(() => {
@@ -334,13 +336,19 @@ export const CardDetail = ({ card, onDrawAnother, hasPremiumAccess = false, isSt
               )}
 
               {/* 7. Guided Audio - hidden from members until a recording replaces the placeholder */}
-              {guidedAudio && !(guidedAudioIsTodo && !isAdmin) && (
-                <div className={guidedAudioIsTodo ? GUIDED_AUDIO_TODO_CLASS : "border-t border-border pt-8"}>
+              {(clearingAudio.url || (guidedAudio && !(guidedAudioIsTodo && !isAdmin))) && (
+                <div className={!clearingAudio.url && guidedAudioIsTodo ? GUIDED_AUDIO_TODO_CLASS : "border-t border-border pt-8"}>
                   <h3 className="font-serif text-xl text-foreground mb-4">
                     {getContent('guided_audio_heading') || "Guided Audio Journey"}
                   </h3>
-                  <FormattedContent content={guidedAudio} className="text-foreground/90 font-sans leading-relaxed" />
-                  {guidedAudioIsTodo && (
+                  {clearingAudio.url ? (
+                    <div className="space-y-4">
+                      {guidedAudioDescription(guidedAudio) && <FormattedContent content={guidedAudioDescription(guidedAudio)} className="text-foreground/90 font-sans leading-relaxed" />}
+                      <audio key={clearingAudio.url} aria-label={`${card.card_title} clearing`} controls controlsList="nodownload noplaybackrate" preload="metadata" src={clearingAudio.url} className="w-full" />
+                      {UUID_RE.test(card.id) && <AddToPlaylistButton title={`${card.card_title} — ${clearingAudio.name}`} item={{ mediaKind: 'audio', cardId: card.id }} />}
+                    </div>
+                  ) : <FormattedContent content={guidedAudio || ''} className="text-foreground/90 font-sans leading-relaxed" />}
+                  {!clearingAudio.url && guidedAudioIsTodo && (
                     <p className={GUIDED_AUDIO_TODO_LABEL_CLASS}>{GUIDED_AUDIO_TODO_LABEL}</p>
                   )}
                 </div>
