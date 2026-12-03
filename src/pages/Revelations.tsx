@@ -236,7 +236,7 @@ export default function Revelations() {
             </div>
             <section className="space-y-4">
               <SectionTitle>PHASE 1: REVEAL</SectionTitle>
-              <p>Sit quietly with this card for a moment before you do anything else. Not to decide if it's true or to analyse where it came from...just to notice: Where in your body do you feel something when you read this? Stay there for 30 seconds, that's enough.</p>
+              <p className="whitespace-pre-line">Sit quietly with this card for a moment before you do anything else. Not to decide if it's true or to analyse where it came from...just to notice:{"\n"}Where in your body do you feel something when you read this? Stay there for 30 seconds, that's enough.{"\n"}What memories, movies, snapshots, thoughts, stories, knowings, flashes, come to your mind as you read it?{"\n"}If you already see some patterns within what you read, feel free to name them - just don't make any judgements or assign any meaning to anything yet - we're only naming at this stage.</p>
               <label htmlFor="revelations-sit" className="block font-serif">Name how this has shown up for you.</label>
               <p className="text-xs italic text-muted-foreground">For example: "My jaw tightened and my chest went tight when I read that I've been mistaking silence for safety."</p>
               <Textarea id="revelations-sit" rows={4} value={answers.pattern_location || ""} onChange={e => changeAnswer("pattern_location", e.target.value)} className="border-2 border-primary/50" />
