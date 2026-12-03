@@ -247,7 +247,7 @@ export const CardDetail = ({ card, onDrawAnother, hasPremiumAccess = false, isSt
           {showMiniReading && (
             <>
               <div className={`border-t border-border ${!getContent('card_details') ? 'pt-12' : 'pt-8'}`}>
-                <h3 className="font-serif text-xl text-foreground mb-4">Your Reading</h3>
+                <h3 className="font-serif text-xl text-foreground mb-4">Mini Reading</h3>
                 <FormattedContent content={miniReading!} className="text-foreground/90 font-sans leading-relaxed" />
               </div>
 
