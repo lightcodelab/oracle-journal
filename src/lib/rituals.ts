@@ -28,7 +28,7 @@ export interface RitualStep {
   kind: RitualStepKind;
   deck_id: string | null;
   spread_type: string | null;
-  resource_source: "content" | "healing" | null;
+  resource_source: "content" | "healing" | "card_video" | null;
   resource_id: string | null;
   label: string | null;
   journal_prompt: string | null;
@@ -59,7 +59,7 @@ export interface RitualVisitStep extends Omit<RitualStep, "ritual_id"> {
 export type RitualAddItem =
   | { kind: "deck"; deckId: string; name: string }
   | { kind: "spread"; spreadType: string; name: string }
-  | { kind: "resource"; source: "content" | "healing"; resourceId: string; name: string };
+  | { kind: "resource"; source: "content" | "healing" | "card_video"; resourceId: string; name: string };
 
 export const itemTypeLabel = (kind: RitualStepKind) =>
   kind === "deck" ? "Card draw from one deck" : kind === "spread" ? "Sacred Spread" : "Resource";

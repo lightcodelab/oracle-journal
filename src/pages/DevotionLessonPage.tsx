@@ -814,8 +814,7 @@ const DevotionLessonPage = () => {
         <AddToPlaylistDialog
           open={playlistDialogOpen}
           onOpenChange={setPlaylistDialogOpen}
-          lessonId={lesson.id}
-          audioFileId={playlistAudioFileId}
+          item={{ mediaKind: 'audio', lessonId: lesson.id, audioFileId: playlistAudioFileId }}
           resourceTitle={lesson.title}
         />
       )}

@@ -1,3 +1,4 @@
+import { VimeoEmbed } from "@/components/VimeoEmbed";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -123,6 +124,7 @@ function VisitBody({ visit, steps }: { visit: RitualVisit; steps: RitualVisitSte
   const actionLabel = (s: RitualVisitStep) =>
     s.kind === "deck" ? (s.drawn_card_id ? "Open your card" : "Draw a card")
     : s.kind === "spread" ? (s.saved_reading_id ? "Open your reading" : "Draw the spread")
+    : s.resource_source === "card_video" ? "Open the card"
     : "Open resource";
 
   return (
@@ -142,6 +144,7 @@ function VisitBody({ visit, steps }: { visit: RitualVisit; steps: RitualVisitSte
             title={s.label || catalog[stepKey(s)]?.name || (s.kind === "spread" ? spreadName(s.spread_type) : itemTypeLabel(s.kind))}
             unavailable={s.kind === "resource" && !!catalog && Object.keys(catalog).length > 0 && !catalog[stepKey(s)]?.available}
             href={hrefFor(s)} actionLabel={actionLabel(s)}
+            videoId={s.resource_source === "card_video" ? catalog[stepKey(s)]?.videoId : undefined}
             onOpen={() => setActiveRitualVisit({ ritualId: visit.ritual_id, ritualName: visit.ritual_name })}
           />
         ))}
@@ -169,9 +172,9 @@ function VisitBody({ visit, steps }: { visit: RitualVisit; steps: RitualVisitSte
   );
 }
 
-function StepCard({ step, index, open, title, unavailable, href, actionLabel, onOpen }: {
+function StepCard({ step, index, open, title, unavailable, href, actionLabel, onOpen, videoId }: {
   step: RitualVisitStep; index: number; open: boolean; title: string; unavailable: boolean;
-  href: string | null; actionLabel: string; onOpen: () => void;
+  href: string | null; actionLabel: string; onOpen: () => void; videoId?: string;
 }) {
   const [done, setDone] = useState(step.marked_done);
   const note = useAutosave(
@@ -190,7 +193,7 @@ function StepCard({ step, index, open, title, unavailable, href, actionLabel, on
         <div className="flex items-start gap-3">
           <span className="font-serif text-xl text-primary w-6">{index + 1}</span>
           <div>
-            <p className="text-xs uppercase tracking-wide text-muted-foreground">{itemTypeLabel(step.kind)}</p>
+            <p className="text-xs uppercase tracking-wide text-muted-foreground">{step.resource_source === "card_video" ? "Video" : itemTypeLabel(step.kind)}</p>
             <h3 className="font-serif text-lg text-foreground">{title}</h3>
           </div>
         </div>
@@ -205,6 +208,7 @@ function StepCard({ step, index, open, title, unavailable, href, actionLabel, on
           <AlertTriangle className="h-4 w-4" aria-hidden /> This item is no longer available. Your notes are kept; you can choose a replacement on the ritual page.
         </p>
       )}
+      {videoId && !unavailable && <VimeoEmbed videoId={videoId} title={title} />}
       {step.journal_prompt && <p className="text-sm italic text-foreground/80">{step.journal_prompt}</p>}
       <div className="space-y-1">
         <div className="flex items-center justify-between">

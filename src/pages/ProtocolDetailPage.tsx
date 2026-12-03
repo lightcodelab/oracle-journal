@@ -12,6 +12,7 @@ import PageBreadcrumb from '@/components/PageBreadcrumb';
 import ReflectionFooter from '@/components/temple/living/ReflectionFooter';
 import ProtocolSessionNav from '@/components/ProtocolSessionNav';
 import { VimeoEmbed } from '@/components/VimeoEmbed';
+import AddToPlaylistButton from '@/components/AddToPlaylistButton';
 import ResourceAudioPlayers from '@/components/ResourceAudioPlayers';
 import DOMPurify from 'dompurify';
 import type { Json } from '@/integrations/supabase/types';
@@ -457,6 +458,9 @@ const ProtocolDetailPage = () => {
               transition={{ duration: 0.6, delay: 0.2 }}
               className="mb-8"
             >
+              <div className="flex justify-end mb-3">
+                <AddToPlaylistButton title={resource.title} item={{ mediaKind: 'video', resourceId: resource.id }} />
+              </div>
               <div className="bg-card border border-border rounded-lg overflow-hidden">
                 {isVimeoUrl(resource.vimeo_embed_url) ? (
                   <VimeoEmbed videoId={extractVimeoId(resource.vimeo_embed_url)} title={resource.title} />

@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { parseVideoSource, playlistInsertColumns, PlaylistItemRef, VideoSource } from '@/lib/playlistMedia';
 
 export interface Playlist {
   id: string;
@@ -21,6 +22,8 @@ export interface PlaylistTrack {
   title?: string;
   audio_url?: string;
   display_image_url?: string;
+  media_kind: 'audio' | 'video';
+  video?: VideoSource | null;
 }
 
 export const usePlaylists = () => {
@@ -109,8 +112,7 @@ export const usePlaylists = () => {
     await fetchPlaylists();
   };
 
-  const addTrackToPlaylist = async (playlistId: string, resourceId?: string, lessonId?: string, audioFileId?: string) => {
-    // Get current max order
+  const addTrackToPlaylist = async (playlistId: string, item: PlaylistItemRef) => {
     const { data: existing } = await supabase
       .from('playlist_tracks')
       .select('track_order')
@@ -119,14 +121,7 @@ export const usePlaylists = () => {
       .limit(1);
 
     const nextOrder = existing && existing.length > 0 ? existing[0].track_order + 1 : 0;
-
-    const insertData: any = { playlist_id: playlistId, track_order: nextOrder };
-    if (resourceId) insertData.resource_id = resourceId;
-    if (lessonId) insertData.lesson_id = lessonId;
-    if (audioFileId) {
-      if (lessonId) insertData.lesson_audio_file_id = audioFileId;
-      else if (resourceId) insertData.resource_audio_file_id = audioFileId;
-    }
+    const insertData: any = { playlist_id: playlistId, track_order: nextOrder, ...playlistInsertColumns(item) };
 
     const { error } = await supabase
       .from('playlist_tracks')
@@ -134,7 +129,7 @@ export const usePlaylists = () => {
 
     if (error) {
       if (error.code === '23505') {
-        toast({ title: 'Already Added', description: 'This track is already in the playlist.' });
+        toast({ title: 'Already Added', description: 'This is already in the playlist.' });
       } else {
         toast({ title: 'Error', description: 'Failed to add track.', variant: 'destructive' });
       }
@@ -142,7 +137,7 @@ export const usePlaylists = () => {
     }
 
     await fetchPlaylists();
-    toast({ title: 'Track Added', description: 'Added to your playlist.' });
+    toast({ title: 'Added', description: 'Added to your playlist.' });
   };
 
   const removeTrackFromPlaylist = async (trackId: string) => {
@@ -183,11 +178,21 @@ export const usePlaylists = () => {
         lesson_id,
         track_order,
         added_at,
+        media_kind,
         healing_resources (
           title,
           audio_file_url,
+          vimeo_embed_url,
           display_image_url
         ),
+        content_resources (
+          title,
+          main_media_kind,
+          main_media_file_url,
+          main_media_embed_url,
+          thumbnail_url
+        ),
+        cards ( card_title, content_sections ),
         lessons (
           title,
           audio_url
@@ -206,12 +211,38 @@ export const usePlaylists = () => {
     return (data || []).map((t: any) => {
       const resource = t.healing_resources;
       const lesson = t.lessons;
+      const content = t.content_resources;
+      const card = t.cards;
+      const mediaKind: 'audio' | 'video' = t.media_kind === 'video' ? 'video' : 'audio';
+      let video: VideoSource | null = null;
+      const pub = (bucket: string, path: string | null | undefined) => {
+        if (!path) return null;
+        if (path.startsWith('http') || path.startsWith('/')) return path;
+        return supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl;
+      };
 
       let audioUrl: string | null = null;
       let title = 'Unknown Track';
       let imageUrl: string | null = null;
 
-      if (resource) {
+      if (card) {
+        title = `${card.card_title || 'Card'} — Clearing Video`;
+        video = parseVideoSource(card.content_sections?.vimeo_video);
+      } else if (content) {
+        title = content.title || title;
+        imageUrl = pub('content-thumbnails', content.thumbnail_url);
+        if (mediaKind === 'video') {
+          video = content.main_media_kind === 'video_embed'
+            ? parseVideoSource(content.main_media_embed_url)
+            : parseVideoSource(pub('content-main-media', content.main_media_file_url));
+        } else {
+          audioUrl = pub('content-main-media', content.main_media_file_url);
+        }
+      } else if (resource && mediaKind === 'video') {
+        title = resource.title || title;
+        video = parseVideoSource(resource.vimeo_embed_url);
+        imageUrl = pub('healing-resource-images', resource.display_image_url);
+      } else if (resource) {
         title = resource.title || title;
         const raf = t.healing_resource_audio_files;
         if (raf?.file_name) title = `${title} — ${raf.file_name}`;
@@ -245,6 +276,8 @@ export const usePlaylists = () => {
         title,
         audio_url: audioUrl,
         display_image_url: imageUrl,
+        media_kind: mediaKind,
+        video,
       };
     });
   }, []);

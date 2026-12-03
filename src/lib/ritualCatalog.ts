@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { SPREAD_TYPES } from "@/components/SpreadSelection";
 import type { RitualStepKind } from "@/lib/rituals";
+import { parseVideoSource } from "@/lib/playlistMedia";
 
 type StepRef = {
   kind: RitualStepKind;
@@ -15,6 +16,7 @@ export interface StepInfo {
   name: string;
   available: boolean;
   href: string | null; // base link to open the experience
+  videoId?: string; // card clearing video, played inside the ritual
 }
 
 const key = (s: StepRef) =>
@@ -25,17 +27,28 @@ export const stepKey = key;
 export function useStepCatalog(steps: StepRef[]) {
   const deckIds = [...new Set(steps.filter((s) => s.kind === "deck" && s.deck_id).map((s) => s.deck_id!))];
   const contentIds = [...new Set(steps.filter((s) => s.kind === "resource" && s.resource_source === "content").map((s) => s.resource_id!))];
+  const cardVideoIds = [...new Set(steps.filter((s) => s.kind === "resource" && s.resource_source === "card_video").map((s) => s.resource_id!))];
   const healingIds = [...new Set(steps.filter((s) => s.kind === "resource" && s.resource_source === "healing").map((s) => s.resource_id!))];
 
   return useQuery({
-    queryKey: ["ritual-catalog", deckIds, contentIds, healingIds],
+    queryKey: ["ritual-catalog", deckIds, contentIds, healingIds, cardVideoIds],
     queryFn: async () => {
       const map: Record<string, StepInfo> = {};
-      const [d, c, h] = await Promise.all([
+      const [d, c, h, v] = await Promise.all([
         deckIds.length ? supabase.from("decks").select("id,name,is_published,is_starter").in("id", deckIds) : { data: [] as any[] },
         contentIds.length ? supabase.from("content_resources").select("id,title,slug,status,is_course").in("id", contentIds) : { data: [] as any[] },
         healingIds.length ? supabase.from("healing_resources").select("id,title,slug,status").in("id", healingIds) : { data: [] as any[] },
+        cardVideoIds.length ? supabase.from("cards").select("id,card_title,deck_id,content_sections").in("id", cardVideoIds) : { data: [] as any[] },
       ]);
+      for (const x of (v.data ?? []) as any[]) {
+        const vid = parseVideoSource((x.content_sections as any)?.vimeo_video);
+        map[`card_video:${x.id}`] = {
+          name: `${x.card_title} - Clearing Video`,
+          available: !!vid,
+          href: `/remembrance?deck=${x.deck_id}&card=${x.id}`,
+          videoId: vid?.type === "vimeo" ? vid.id : undefined,
+        };
+      }
       for (const x of (d.data ?? []) as any[]) {
         map[`deck:${x.id}`] = { name: x.name, available: x.is_published !== false && !x.is_starter, href: `/remembrance?deck=${x.id}` };
       }

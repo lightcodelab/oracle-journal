@@ -11,6 +11,7 @@ import { useTierAccess } from '@/hooks/useTierAccess';
 import { VimeoEmbed } from '@/components/VimeoEmbed';
 import ReflectionFooter from '@/components/temple/living/ReflectionFooter';
 import AddToPlaylistDialog from '@/components/AddToPlaylistDialog';
+import AddToPlaylistButton from '@/components/AddToPlaylistButton';
 import ResourceAudioPlayers from '@/components/ResourceAudioPlayers';
 import ShareButton from '@/components/ShareButton';
 import { AddToRitualAction } from '@/components/rituals/AddToRitualButton';
@@ -66,6 +67,7 @@ const DevotionResourcePage = () => {
   const [isAdmin, setIsAdmin] = useState(false);
   const [playlistDialogOpen, setPlaylistDialogOpen] = useState(false);
   const [playlistAudioFileId, setPlaylistAudioFileId] = useState<string | undefined>();
+  const isHealingSlug = !!slug?.startsWith('healing-');
   const { hasAccess, tierName, subscriptionStatus, loading: tierLoading } = useTierAccess();
 
   useRecordLastActivity('resource', {
@@ -672,6 +674,16 @@ const DevotionResourcePage = () => {
             transition={{ duration: 0.6, delay: 0.1 }}
             className="mb-8"
           >
+            {resource.status === 'published' && (
+              <div className="flex justify-end mb-3">
+                <AddToPlaylistButton
+                  title={resource.title}
+                  item={isHealingSlug
+                    ? { mediaKind: 'video', resourceId: resource.id }
+                    : { mediaKind: 'video', contentResourceId: resource.id }}
+                />
+              </div>
+            )}
             {(() => {
               // Extract Vimeo video ID from URL
               const vimeoMatch = resource.main_media_embed_url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
@@ -832,12 +844,24 @@ const DevotionResourcePage = () => {
 
               if (isVideo) {
                 return (
+                  <>
+                  {resource.status === 'published' && (
+                    <div className="flex justify-end mb-3">
+                      <AddToPlaylistButton
+                        title={resource.title}
+                        item={isHealingSlug
+                          ? { mediaKind: 'video', resourceId: resource.id }
+                          : { mediaKind: 'video', contentResourceId: resource.id }}
+                      />
+                    </div>
+                  )}
                   <div className="aspect-video w-full rounded-lg overflow-hidden bg-muted">
                     <video controls controlsList="nodownload noplaybackrate" onContextMenu={(e) => e.preventDefault()} className="w-full h-full">
                       <source src={fileUrl} type="video/mp4" />
                       Your browser does not support the video element.
                     </video>
                   </div>
+                  </>
                 );
               }
 
@@ -921,8 +945,9 @@ const DevotionResourcePage = () => {
           <AddToPlaylistDialog
             open={playlistDialogOpen}
             onOpenChange={setPlaylistDialogOpen}
-            resourceId={resource.id}
-            audioFileId={playlistAudioFileId}
+            item={isHealingSlug
+              ? { mediaKind: 'audio', resourceId: resource.id, audioFileId: playlistAudioFileId }
+              : { mediaKind: 'audio', contentResourceId: resource.id }}
             resourceTitle={resource.title}
           />
         )}

@@ -5427,9 +5427,12 @@ export type Database = {
       playlist_tracks: {
         Row: {
           added_at: string
+          card_id: string | null
+          content_resource_id: string | null
           id: string
           lesson_audio_file_id: string | null
           lesson_id: string | null
+          media_kind: string
           playlist_id: string
           resource_audio_file_id: string | null
           resource_id: string | null
@@ -5438,9 +5441,12 @@ export type Database = {
         ComputedFields: never
         Insert: {
           added_at?: string
+          card_id?: string | null
+          content_resource_id?: string | null
           id?: string
           lesson_audio_file_id?: string | null
           lesson_id?: string | null
+          media_kind?: string
           playlist_id: string
           resource_audio_file_id?: string | null
           resource_id?: string | null
@@ -5448,15 +5454,39 @@ export type Database = {
         }
         Update: {
           added_at?: string
+          card_id?: string | null
+          content_resource_id?: string | null
           id?: string
           lesson_audio_file_id?: string | null
           lesson_id?: string | null
+          media_kind?: string
           playlist_id?: string
           resource_audio_file_id?: string | null
           resource_id?: string | null
           track_order?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "playlist_tracks_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: false
+            referencedRelation: "cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "playlist_tracks_content_resource_id_fkey"
+            columns: ["content_resource_id"]
+            isOneToOne: false
+            referencedRelation: "content_resources"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "playlist_tracks_content_resource_id_fkey"
+            columns: ["content_resource_id"]
+            isOneToOne: false
+            referencedRelation: "v_content_resources_published"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "playlist_tracks_lesson_audio_file_id_fkey"
             columns: ["lesson_audio_file_id"]

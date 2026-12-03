@@ -11,23 +11,20 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { ListMusic, Plus, Music, Check } from 'lucide-react';
 import { usePlaylists } from '@/hooks/usePlaylists';
+import type { PlaylistItemRef } from '@/lib/playlistMedia';
 
 interface AddToPlaylistDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  resourceId?: string;
-  lessonId?: string;
-  /** The specific audio file chosen on the page, when it has several */
-  audioFileId?: string;
+  /** Exactly what is being added: audio or video, and from where */
+  item: PlaylistItemRef;
   resourceTitle: string;
 }
 
 const AddToPlaylistDialog = ({
   open,
   onOpenChange,
-  resourceId,
-  lessonId,
-  audioFileId,
+  item,
   resourceTitle,
 }: AddToPlaylistDialogProps) => {
   const { playlists, loading, createPlaylist, addTrackToPlaylist } = usePlaylists();
@@ -36,11 +33,11 @@ const AddToPlaylistDialog = ({
   const [adding, setAdding] = useState<string | null>(null);
   const [added, setAdded] = useState<Set<string>>(new Set());
 
-  useEffect(() => { setAdded(new Set()); }, [audioFileId, resourceId, lessonId]);
+  useEffect(() => { setAdded(new Set()); }, [JSON.stringify(item)]);
 
   const handleAdd = async (playlistId: string) => {
     setAdding(playlistId);
-    await addTrackToPlaylist(playlistId, resourceId, lessonId, audioFileId);
+    await addTrackToPlaylist(playlistId, item);
     setAdded(prev => new Set(prev).add(playlistId));
     setAdding(null);
   };
@@ -49,7 +46,7 @@ const AddToPlaylistDialog = ({
     if (!newName.trim()) return;
     const playlist = await createPlaylist(newName.trim());
     if (playlist) {
-      await addTrackToPlaylist(playlist.id, resourceId, lessonId, audioFileId);
+      await addTrackToPlaylist(playlist.id, item);
       setAdded(prev => new Set(prev).add(playlist.id));
       setNewName('');
       setShowCreate(false);

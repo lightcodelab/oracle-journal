@@ -6,6 +6,10 @@ import { Sparkles, RefreshCw, Bookmark, ArrowRight, ChevronDown } from "lucide-r
 import { motion } from "framer-motion";
 import { FormattedContent } from "./FormattedContent";
 import { VimeoEmbed } from "./VimeoEmbed";
+import AddToPlaylistButton from "./AddToPlaylistButton";
+import { AddToRitualAction } from "@/components/rituals/AddToRitualButton";
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 import ReflectionFooter from "@/components/temple/living/ReflectionFooter";
 import { useAuth } from "@/hooks/useAuth";
 import {
@@ -395,9 +399,22 @@ export const CardDetail = ({ card, onDrawAnother, hasPremiumAccess = false, isSt
           {/* Vimeo Video Section */}
           {getContent('vimeo_video') && (
             <div className="border-t border-border pt-8">
-              <h3 className="font-serif text-xl text-foreground mb-4">
-                Clearing Video
-              </h3>
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <h3 className="font-serif text-xl text-foreground">
+                  Clearing Video
+                </h3>
+                {UUID_RE.test(card.id) && (
+                  <div className="flex flex-wrap gap-2">
+                    <AddToPlaylistButton
+                      title={`${card.card_title} - Clearing Video`}
+                      item={{ mediaKind: 'video', cardId: card.id }}
+                    />
+                    <AddToRitualAction
+                      item={{ kind: 'resource', source: 'card_video', resourceId: card.id, name: `${card.card_title} - Clearing Video` }}
+                    />
+                  </div>
+                )}
+              </div>
               <VimeoEmbed 
                 videoId={getContent('vimeo_video')!} 
                 title={`${card.card_title} - Clearing Video`}

@@ -22,8 +22,10 @@ import {
   Headphones,
   ChevronUp,
   ChevronDown,
+  Video,
 } from 'lucide-react';
 import { usePlaylists, PlaylistTrack } from '@/hooks/usePlaylists';
+import PlaylistVideoPlayer from '@/components/PlaylistVideoPlayer';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -59,6 +61,7 @@ const MyPlaylists = () => {
 
   // Audio player state
   const audioRef = useRef<HTMLAudioElement>(null);
+  const videoPanelRef = useRef<HTMLDivElement>(null);
   const [currentTrackIndex, setCurrentTrackIndex] = useState<number | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -146,10 +149,18 @@ const MyPlaylists = () => {
   };
 
   // Audio controls
+  const isPlayable = (t?: PlaylistTrack) => !!t && (t.media_kind === 'video' ? !!t.video : !!t.audio_url);
+
   const playTrack = (index: number) => {
-    if (!tracks[index]?.audio_url) return;
+    const t = tracks[index];
+    if (!isPlayable(t)) return;
+    audioRef.current?.pause();
     setCurrentTrackIndex(index);
     setIsPlaying(true);
+    if (t.media_kind === 'video') {
+      setTimeout(() => videoPanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+      return;
+    }
     setTimeout(() => {
       audioRef.current?.play();
     }, 100);
@@ -165,14 +176,20 @@ const MyPlaylists = () => {
     setIsPlaying(!isPlaying);
   };
 
+  // Skip anything that can't be played (e.g. a removed file) when moving on.
   const nextTrack = () => {
-    if (currentTrackIndex === null || currentTrackIndex >= tracks.length - 1) return;
-    playTrack(currentTrackIndex + 1);
+    if (currentTrackIndex === null) return;
+    for (let i = currentTrackIndex + 1; i < tracks.length; i++) {
+      if (isPlayable(tracks[i])) return playTrack(i);
+    }
+    setIsPlaying(false);
   };
 
   const prevTrack = () => {
-    if (currentTrackIndex === null || currentTrackIndex <= 0) return;
-    playTrack(currentTrackIndex - 1);
+    if (currentTrackIndex === null) return;
+    for (let i = currentTrackIndex - 1; i >= 0; i--) {
+      if (isPlayable(tracks[i])) return playTrack(i);
+    }
   };
 
   const formatTime = (secs: number) => {
@@ -199,18 +216,18 @@ const MyPlaylists = () => {
             <ListMusic className="w-8 h-8 text-primary" />
           </div>
           <h1 className="text-3xl font-serif text-foreground mb-2">My Playlists</h1>
-          <p className="text-muted-foreground mb-4">Curate your personal audio collections</p>
+          <p className="text-muted-foreground mb-4">Curate your personal audio and video collections</p>
           <div className="max-w-xl mx-auto text-left rounded-lg border border-border/60 bg-card/60 p-4">
             <div className="flex items-center gap-2 mb-2">
               <Headphones className="w-4 h-4 text-primary flex-shrink-0" aria-hidden />
-              <p className="font-serif text-sm text-foreground">How to add audios to a playlist:</p>
+              <p className="font-serif text-sm text-foreground">How to add audios and videos to a playlist:</p>
             </div>
             <ol className="list-decimal list-inside space-y-1 text-sm text-muted-foreground">
               <li>
-                Open any audio resource or lesson in the Door of Devotion.
+                Open any audio or video — a resource or lesson in the Door of Devotion, or a card's Clearing Video.
               </li>
               <li>
-                Go to the audio, and choose <span className="text-foreground">Add to Playlist</span> and pick the playlist you would like it in — or create a new one on the spot.
+                Go to the audio or video, and choose <span className="text-foreground">Add to Playlist</span> and pick the playlist you would like it in — or create a new one on the spot.
               </li>
               <li>
                 Return here whenever you want to listen.
@@ -335,6 +352,23 @@ const MyPlaylists = () => {
               <>
                 <h2 className="font-serif text-xl">{selectedPlaylist.name}</h2>
 
+                {currentTrack?.media_kind === 'video' && currentTrack.video && (
+                  <div ref={videoPanelRef} className="space-y-2 scroll-mt-4">
+                    <PlaylistVideoPlayer video={currentTrack.video} title={currentTrack.title ?? 'Video'} onEnded={nextTrack} />
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-sm font-medium truncate">{currentTrack.title}</p>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <Button variant="ghost" size="icon" className="h-9 w-9" onClick={prevTrack} disabled={currentTrackIndex === 0} aria-label="Previous track">
+                          <SkipBack className="w-4 h-4" />
+                        </Button>
+                        <Button variant="ghost" size="icon" className="h-9 w-9" onClick={nextTrack} disabled={currentTrackIndex === null || currentTrackIndex >= tracks.length - 1} aria-label="Next track">
+                          <SkipForward className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
                 {tracksLoading ? (
                   <p className="text-muted-foreground text-sm py-8 text-center">Loading tracks...</p>
                 ) : tracks.length === 0 ? (
@@ -342,7 +376,7 @@ const MyPlaylists = () => {
                     <Headphones className="w-10 h-10 text-muted-foreground/30 mx-auto mb-3" />
                     <p className="text-muted-foreground text-sm">No tracks in this playlist yet.</p>
                     <p className="text-muted-foreground text-xs mt-1">
-                      Add audio resources from the Door of Devotion.
+                      Add audios and videos from anywhere in the Temple.
                     </p>
                   </div>
                 ) : (
@@ -360,16 +394,16 @@ const MyPlaylists = () => {
                         }`}
                       >
                         <button
-                          onClick={() => (currentTrackIndex === idx && isPlaying ? togglePlayPause() : playTrack(idx))}
+                          onClick={() => (currentTrackIndex === idx && isPlaying && track.media_kind === 'audio' ? togglePlayPause() : playTrack(idx))}
                           className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0 hover:bg-primary/20 transition-colors"
-                          disabled={!track.audio_url}
+                          disabled={!isPlayable(track)}
                           aria-label={
                             currentTrackIndex === idx && isPlaying
                               ? `Pause ${track.title ?? "track"}`
                               : `Play ${track.title ?? "track"}`
                           }
                         >
-                          {currentTrackIndex === idx && isPlaying ? (
+                          {currentTrackIndex === idx && isPlaying && track.media_kind === 'audio' ? (
                             <Pause className="w-3.5 h-3.5 text-primary" />
                           ) : (
                             <Play className="w-3.5 h-3.5 text-primary ml-0.5" />
@@ -386,8 +420,15 @@ const MyPlaylists = () => {
 
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-medium truncate">{track.title}</p>
-                          {!track.audio_url && (
-                            <p className="text-xs text-destructive">No audio file</p>
+                          <p className="flex items-center gap-1 text-xs text-muted-foreground">
+                            {track.media_kind === 'video'
+                              ? <><Video className="w-3 h-3" aria-hidden /> Video</>
+                              : <><Headphones className="w-3 h-3" aria-hidden /> Audio</>}
+                          </p>
+                          {!isPlayable(track) && (
+                            <p className="text-xs text-destructive">
+                              {track.media_kind === 'video' ? 'This video is no longer available' : 'No audio file'}
+                            </p>
                           )}
                         </div>
 
@@ -437,7 +478,7 @@ const MyPlaylists = () => {
         </div>
 
         {/* Sticky Audio Player */}
-        {currentTrack && currentTrack.audio_url && (
+        {currentTrack && currentTrack.media_kind === 'audio' && currentTrack.audio_url && (
           <motion.div
             initial={{ y: 100, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}

@@ -112,7 +112,7 @@ const RitualDetail = () => {
                       <span className="font-serif text-xl text-primary w-6 shrink-0">{i + 1}</span>
                       <div className="flex-1 min-w-0 space-y-2">
                         <p className="text-xs uppercase tracking-wide text-muted-foreground">
-                          {itemTypeLabel(s.kind)} · {info?.name ?? (s.kind === "spread" ? SPREAD_TYPES.find((x) => x.id === s.spread_type)?.name : "…")}
+                          {s.resource_source === "card_video" ? "Video" : itemTypeLabel(s.kind)} · {info?.name ?? (s.kind === "spread" ? SPREAD_TYPES.find((x) => x.id === s.spread_type)?.name : "…")}
                         </p>
                         {unavailable && (
                           <p className="flex items-center gap-1.5 text-sm text-destructive">
