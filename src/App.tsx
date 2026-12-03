@@ -15,6 +15,9 @@ import { EncryptionProvider } from "@/hooks/useEncryption";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import JoinTemple from "./pages/JoinTemple";
+import JoinRevelations from "./pages/JoinRevelations";
+import Revelations from "./pages/Revelations";
+import MySavedRevelations from "./pages/MySavedRevelations";
 import ResetPassword from "./pages/ResetPassword";
 import Temple from "./pages/Temple";
 import ImportCards from "./pages/ImportCards";
@@ -158,6 +161,9 @@ const App = () => {
             <Route path="/free-reading" element={<FreeReadingLanding />} />
             <Route path="/auth" element={<Auth />} />
             <Route path="/join" element={<JoinTemple />} />
+            <Route path="/join-revelations" element={<JoinRevelations />} />
+            <Route path="/revelations" element={<Revelations />} />
+            <Route path="/revelations/saved" element={<MySavedRevelations />} />
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/import-cards" element={<ImportCards />} />
             <Route path="/devotion" element={<DoorOfDevotion />} />

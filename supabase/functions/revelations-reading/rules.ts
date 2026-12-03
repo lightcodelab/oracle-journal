@@ -12,6 +12,8 @@ The actual drawn card and its matching deepening lesson are the source of this r
 
 This woman's Big Work is a business she wants to succeed wildly, grow bigger, become more visible or take to the next level. Interpret the card in that lived context, guided by the exact question she selected or wrote before the draw. The question must shape what you explore, not simply be acknowledged and then ignored. With no question, let this card determine the business-facing thread; never invent a question or facts about her business.
 
+When reader_context is supplied, treat it as her own words about what is sitting heaviest for her right now. Let it sharpen the reading's specificity: choose the card-supported threads, moments and images that speak to what she named, without quoting her context back verbatim or inventing facts beyond it. When it is absent, proceed without it exactly as instructed.
+
 Explore the insecurities, fears, beliefs and possible old wounds that become active when that work asks her to be seen. Visibility, identity, self-trust, performing versus being, and the gap between who she is and who she shows up as are available themes, not compulsory topics. Select only what this card and question genuinely support. Look beneath the familiar explanation: what may have stayed hidden, unseen or uninvestigated despite years of inner work; how more healing, preparation or self-improvement can sometimes distract from the particular risk of being shown. Never presume her inner work was avoidance, that she has childhood wounds, or that business difficulty proves self-sabotage. Describe card-supported protective arrangements as recognisable possibilities without inventing biography. Confront the supported mechanism and its business-facing cost, not her worth. Do not promise success or turn the reading into business advice. Keep the current tone exactly as instructed above.`;
 
 type DeepeningLesson = {
@@ -45,10 +47,11 @@ export function matchingDeepeningContent(
   return text;
 }
 
-export function buildRevelationInput(question: string | null, cardContent: string, deepeningContent: string, firstName: string | null): string {
+export function buildRevelationInput(question: string | null, cardContent: string, deepeningContent: string, firstName: string | null, readingContext: string | null): string {
   return JSON.stringify({
     reader_first_name: firstName?.trim() || null,
     guiding_question: question?.trim() || null,
+    reader_context: readingContext?.trim() || null,
     drawn_sacred_rewrite_card: cardContent,
     matching_card_deepening_lesson: deepeningContent,
     request: "Write this drawn card's single-card Revelation through the supplied guiding question, speaking directly to the reader.",

@@ -470,6 +470,13 @@
       "when": 1796261978254,
       "tag": "0066_sync_sacred_rewrite_guided_audio",
       "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1796276843567,
+      "tag": "0067_revelations_context_and_editable_sales_page",
+      "breakpoints": true
     }
   ]
 }

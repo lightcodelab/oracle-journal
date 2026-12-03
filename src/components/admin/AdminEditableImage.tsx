@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ImgHTMLAttributes } from 'react';
+import { useEffect, useRef, useState, type ImgHTMLAttributes, type ReactNode } from 'react';
 import { Images, Loader2, Pencil, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -19,6 +19,7 @@ interface AdminEditableImageProps extends Omit<ImgHTMLAttributes<HTMLImageElemen
   onSave?: (url: string) => Promise<void>;
   wrapperClassName?: string;
   pencilAlwaysVisible?: boolean;
+  emptyContent?: ReactNode;
 }
 
 const stopInteraction = (event: React.SyntheticEvent) => {
@@ -32,6 +33,7 @@ export function AdminEditableImage({
   onSave,
   wrapperClassName,
   pencilAlwaysVisible,
+  emptyContent,
   className,
   alt = '',
   onLoad,
@@ -131,7 +133,19 @@ export function AdminEditableImage({
 
   return (
     <div className={cn('group/admin-image relative', wrapperClassName)}>
-      <img
+      {!currentSrc && emptyContent !== undefined ? <>
+        {emptyContent}
+        {isAdmin && (imageKey || onSave) && <Button
+          type="button"
+          variant="outline"
+          disabled={saving}
+          aria-label={`Upload photo: ${alt || 'image'}`}
+          onClick={(event) => { stopInteraction(event); fileInputRef.current?.click(); }}
+        >
+          {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Upload className="mr-2 h-4 w-4" />}
+          {saving ? 'Uploading…' : 'Upload photo'}
+        </Button>}
+      </> : <img
         src={resolvedIdentity === identity ? currentSrc : undefined}
         alt={alt}
         className={cn(className, (resolvedIdentity !== identity || loadedSrc !== currentSrc) && 'invisible')}
@@ -142,8 +156,8 @@ export function AdminEditableImage({
           void image.decode().then(() => setLoadedSrc(source)).catch(() => setLoadedSrc(source));
           onLoad?.(event);
         }}
-      />
-      {isAdmin && (imageKey || onSave) ? (
+      />}
+      {isAdmin && (imageKey || onSave) && (currentSrc || emptyContent === undefined) ? (
         <div
           className={cn(
             'pointer-events-auto absolute right-2 top-2 z-30',

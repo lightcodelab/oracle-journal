@@ -2326,6 +2326,28 @@ export type Database = {
           },
         ]
       }
+      editable_landing_pages: {
+        Row: {
+          content: NonNullable<Json>
+          revision: number
+          slug: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          content: NonNullable<Json>
+          revision?: number
+          slug: string
+          updated_at?: string
+        }
+        Update: {
+          content?: NonNullable<Json>
+          revision?: number
+          slug?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       emotional_capacity_checkins: {
         Row: {
           activation_duration: string
@@ -6569,6 +6591,7 @@ export type Database = {
           id: string
           image_file_name: string | null
           journal_answers: NonNullable<Json>
+          reading_context: string | null
           user_id: string
         }
         ComputedFields: never
@@ -6583,6 +6606,7 @@ export type Database = {
           id?: string
           image_file_name?: string | null
           journal_answers?: NonNullable<Json>
+          reading_context?: string | null
           user_id: string
         }
         Update: {
@@ -6596,6 +6620,7 @@ export type Database = {
           id?: string
           image_file_name?: string | null
           journal_answers?: NonNullable<Json>
+          reading_context?: string | null
           user_id?: string
         }
         Relationships: [
@@ -8549,7 +8574,10 @@ export type Database = {
         Returns: undefined
       }
       draw_free_spread_cards: { Args: { _count?: number }; Returns: Json }
-      draw_revelation: { Args: { _guiding_question?: string }; Returns: Json }
+      draw_revelation: {
+        Args: { _guiding_question?: string; _reading_context?: string }
+        Returns: Json
+      }
       find_unpaid_accounts: {
         Args: { _older_than_days?: number }
         Returns: {
