@@ -15,7 +15,8 @@ export function ReadingReflectionPhases({ idPrefix, values, onChange }: Props) {
       <h2 className="font-serif text-2xl text-primary">PHASE 1: REVEAL</h2>
       <p>Sit quietly with these cards for a moment before you do anything else. Not to decide if it's true or to analyse where it came from...just to notice: Where in your body do you feel something when you read this? Stay there for 30 seconds, that's enough.</p>
       <label htmlFor={`${idPrefix}-pattern_location`} className="block font-serif">Name how this has shown up for you.</label>
-      <Textarea id={`${idPrefix}-pattern_location`} rows={4} value={values.pattern_location || ""} onChange={e => onChange("pattern_location", e.target.value)} />
+      <p className="text-xs italic text-muted-foreground">For example: "My jaw tightened and my chest went tight when I read that I've been mistaking silence for safety."</p>
+      <Textarea id={`${idPrefix}-pattern_location`} rows={4} value={values.pattern_location || ""} onChange={e => onChange("pattern_location", e.target.value)} className="border-2 border-primary/50" />
     </section>
     <section className="border-t border-border pt-8 space-y-4">
       <h2 className="font-serif text-2xl text-primary">PHASE 2: REGULATE</h2>

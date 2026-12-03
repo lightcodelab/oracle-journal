@@ -238,7 +238,8 @@ export default function Revelations() {
               <SectionTitle>PHASE 1: REVEAL</SectionTitle>
               <p>Sit quietly with this card for a moment before you do anything else. Not to decide if it's true or to analyse where it came from...just to notice: Where in your body do you feel something when you read this? Stay there for 30 seconds, that's enough.</p>
               <label htmlFor="revelations-sit" className="block font-serif">Name how this has shown up for you.</label>
-              <Textarea id="revelations-sit" rows={4} value={answers.pattern_location || ""} onChange={e => changeAnswer("pattern_location", e.target.value)} />
+              <p className="text-xs italic text-muted-foreground">For example: "My jaw tightened and my chest went tight when I read that I've been mistaking silence for safety."</p>
+              <Textarea id="revelations-sit" rows={4} value={answers.pattern_location || ""} onChange={e => changeAnswer("pattern_location", e.target.value)} className="border-2 border-primary/50" />
             </section>
             <section className="space-y-4">
               <SectionTitle>PHASE 2: REGULATE</SectionTitle>
