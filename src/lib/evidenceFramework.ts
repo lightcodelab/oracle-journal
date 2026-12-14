@@ -59,7 +59,7 @@ export const REVELATIONS_EVIDENCE_QUESTIONS = [
     label: "What old evidence is this pattern using to justify itself?",
     guide: {
       meaning:
-        "Every protection pattern was learned somewhere. Long before the business, something taught you that being fully seen was unsafe — that speaking up, wanting more, or being visible came with a cost. Trace it back: What happened when you were visible as a child, in school, in early work, in past relationships? What did you learn about what happens to people who shine, ask, or take up space? What does the voice inside say will happen if you let yourself be truly seen in your work now?",
+        "Every protection pattern was learned somewhere. Long before the business, something taught you that being fully seen was unsafe — that speaking up, wanting more, or being visible came with a cost.\u00a0\n\n\nTrace it back:\u00a0\nWhat happened when you were visible as a child, in school, in early work, in past relationships?\u00a0\nWhat did you learn about what happens to people who shine, ask, or take up space?\u00a0\nWhat does the voice inside say will happen if you let yourself be truly seen in your work now?",
       example:
         "“When I won an award at school, my best friend stopped talking to me for a week and Mum told me not to boast. So part of me believes that if my business becomes visible and successful, the people I love will quietly turn away — and it will be my fault for wanting too much.”",
     } as EvidenceGuide,
