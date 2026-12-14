@@ -12,7 +12,7 @@ function Practice({ label, p }: { label: string; p: RegulationPractice }) {
           <iframe src={`https://player.vimeo.com/video/${p.vimeoId}`} title={p.title} className="h-full w-full" allow="autoplay; fullscreen; picture-in-picture" allowFullScreen />
         </div>
       ) : (
-        <audio controls preload="none" className="w-full" src={supabase.storage.from(p.bucket!).getPublicUrl(p.path!).data.publicUrl} />
+        <audio controls preload="metadata" className="w-full" src={supabase.storage.from(p.bucket!).getPublicUrl(p.path!).data.publicUrl} />
       )}
     </div>
   );
