@@ -477,6 +477,13 @@
       "when": 1796276843567,
       "tag": "0067_revelations_context_and_editable_sales_page",
       "breakpoints": true
+    },
+    {
+      "idx": 68,
+      "version": "7",
+      "when": 1797223792233,
+      "tag": "0068_lock_affiliate_privileged_fields",
+      "breakpoints": true
     }
   ]
 }

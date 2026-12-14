@@ -40,7 +40,6 @@ serve(async (req) => {
     const {
       affiliateCode,
       affiliateLinkCode,
-      commissionModel,
       mode: requestedMode,
       as_of: requestedAsOf,
       cadence: requestedCadence,
@@ -266,7 +265,21 @@ serve(async (req) => {
     const affMeta: Record<string, string> = {};
     if (affiliateCode) affMeta.affiliate_code = String(affiliateCode);
     if (affiliateLinkCode) affMeta.affiliate_link_code = String(affiliateLinkCode);
-    if (commissionModel) affMeta.commission_model = String(commissionModel);
+    // The commission model is never taken from the caller: it comes from
+    // the stored affiliate link (set by admins), or the program default.
+    if (affiliateCode) {
+      let model = "recurring";
+      if (affiliateLinkCode) {
+        const { data: linkRow } = await supabaseAdmin
+          .from("affiliate_links")
+          .select("commission_model, affiliates!inner(referral_code)")
+          .eq("code", String(affiliateLinkCode))
+          .eq("affiliates.referral_code", String(affiliateCode))
+          .maybeSingle();
+        if (linkRow?.commission_model === "one_time") model = "one_time";
+      }
+      affMeta.commission_model = model;
+    }
 
     // Create checkout session
     const session = await stripe.checkout.sessions.create({

@@ -74,7 +74,6 @@ const AffiliatePortal = () => {
 
   // New link form
   const [newLinkLabel, setNewLinkLabel] = useState("");
-  const [newLinkModel, setNewLinkModel] = useState<"one_time" | "recurring">("recurring");
   const [newLinkPath, setNewLinkPath] = useState("/");
 
   useEffect(() => {
@@ -161,7 +160,6 @@ const AffiliatePortal = () => {
       affiliate_id: affiliate.id,
       code,
       label: newLinkLabel.trim() || null,
-      commission_model: newLinkModel,
       destination_path: newLinkPath.trim() || "/",
     });
     if (error) {
@@ -398,13 +396,6 @@ const AffiliatePortal = () => {
                           onChange={(e) => setNewLinkLabel(e.target.value)}
                           maxLength={80}
                         />
-                        <Select value={newLinkModel} onValueChange={(v: any) => setNewLinkModel(v)}>
-                          <SelectTrigger><SelectValue /></SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="recurring">Recurring (% every payment)</SelectItem>
-                            <SelectItem value="one_time">One-time (signup only)</SelectItem>
-                          </SelectContent>
-                        </Select>
                         <Input
                           placeholder="Destination path (/)"
                           value={newLinkPath}

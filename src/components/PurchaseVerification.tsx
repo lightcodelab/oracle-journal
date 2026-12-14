@@ -24,16 +24,17 @@ export const PurchaseVerification = ({
 }: PurchaseVerificationProps) => {
   const [isPremium, setIsPremium] = useState(false);
   const [orderId, setOrderId] = useState("");
+  const [orderKey, setOrderKey] = useState("");
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
 
   const handleVerify = async () => {
     if (!deckId) return;
 
-    if (!orderId.trim()) {
+    if (!orderId.trim() || !orderKey.trim()) {
       toast({
         title: "Order number needed",
-        description: "Please enter the order number from your purchase receipt email.",
+        description: "Please enter both the order number and the order key from your purchase.",
         variant: "destructive",
       });
       return;
@@ -43,7 +44,7 @@ export const PurchaseVerification = ({
 
     try {
       const { data, error } = await supabase.functions.invoke('verify-woocommerce-purchase', {
-        body: { deckId, isPremium, orderId: orderId.trim() },
+        body: { deckId, isPremium, orderId: orderId.trim(), orderKey: orderKey.trim() },
       });
 
       if (error) throw error;
@@ -122,6 +123,20 @@ export const PurchaseVerification = ({
             />
             <p className="text-xs text-muted-foreground">
               You'll find this in the receipt email from your purchase. It must match your account email address.
+            </p>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="order-key">Order Key</Label>
+            <Input
+              id="order-key"
+              type="text"
+              placeholder="e.g. wc_order_AbC123xYz"
+              value={orderKey}
+              onChange={(e) => setOrderKey(e.target.value)}
+            />
+            <p className="text-xs text-muted-foreground">
+              This starts with "wc_order_" and appears in the link to your order confirmation or "view order" page.
             </p>
           </div>
 

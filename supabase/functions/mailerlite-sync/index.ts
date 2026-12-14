@@ -59,7 +59,11 @@ Deno.serve(async (req) => {
           body: JSON.stringify({
             email,
             name: profile?.full_name || "",
-            resubscribe: true,
+            // Sign-up does not prove mailbox ownership, so new subscribers
+            // stay unconfirmed until they click MailerLite's double opt-in
+            // email. Never resubscribe someone who previously unsubscribed.
+            type: "unconfirmed",
+            resubscribe: false,
           }),
         }
       );

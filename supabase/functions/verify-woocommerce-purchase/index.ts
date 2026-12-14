@@ -9,6 +9,7 @@ interface PurchaseVerificationRequest {
   deckId: string;
   isPremium?: boolean;
   orderId?: string;
+  orderKey?: string;
 }
 
 Deno.serve(async (req) => {
@@ -37,7 +38,7 @@ Deno.serve(async (req) => {
       );
     }
 
-    const { deckId, isPremium = false, orderId }: PurchaseVerificationRequest = await req.json();
+    const { deckId, isPremium = false, orderId, orderKey }: PurchaseVerificationRequest = await req.json();
 
     if (!deckId || typeof deckId !== 'string') {
       return new Response(
@@ -176,6 +177,15 @@ Deno.serve(async (req) => {
       );
     }
     const requestedOrderId = orderId.trim();
+    // The secret order key proves the caller holds the buyer's own order
+    // confirmation; account emails are not proof of mailbox ownership.
+    if (!orderKey || typeof orderKey !== 'string' || !/^wc_order_[A-Za-z0-9]{6,64}$/.test(orderKey.trim())) {
+      return new Response(
+        JSON.stringify({ error: 'Please enter the order key (starting with wc_order_) from your order confirmation', requires_order_key: true }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+    const requestedOrderKey = orderKey.trim();
 
     // Create Basic Auth header
     const authString = btoa(`${consumerKey}:${consumerSecret}`);
@@ -222,13 +232,14 @@ Deno.serve(async (req) => {
       (item: any) => item.product_id?.toString() === productId
     );
 
-    const purchaseFound = Boolean(emailMatches && isCompleted && hasProduct);
+    const keyMatches = typeof order?.order_key === 'string' && order.order_key === requestedOrderKey;
+    const purchaseFound = Boolean(keyMatches && emailMatches && isCompleted && hasProduct);
     const matchingOrderId = purchaseFound ? requestedOrderId : null;
 
     if (purchaseFound) {
       console.log('Purchase verified! Order ID:', matchingOrderId);
     } else {
-      console.log('Order did not match:', { emailMatches, isCompleted, hasProduct });
+      console.log('Order did not match:', { keyMatches, emailMatches, isCompleted, hasProduct });
     }
 
     if (purchaseFound && matchingOrderId) {
