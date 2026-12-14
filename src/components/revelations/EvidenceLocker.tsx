@@ -27,7 +27,9 @@ const Guide = ({ guide }: { guide: EvidenceGuide }) => (
       What does this mean? See an example
     </summary>
     <div className="space-y-2 px-3 pb-3 text-sm leading-relaxed text-muted-foreground">
-      <p>{guide.meaning}</p>
+      <p>{guide.meaning.split(/(Trace it back:\u00a0?)/).map((part, index) =>
+        part.startsWith("Trace it back:") ? <strong key={index}>{part}</strong> : part
+      )}</p>
       <p className="italic text-foreground/85">For example: {guide.example}</p>
     </div>
   </details>
