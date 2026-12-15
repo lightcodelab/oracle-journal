@@ -27,18 +27,19 @@ const AddToPlaylistDialog = ({
   item,
   resourceTitle,
 }: AddToPlaylistDialogProps) => {
-  const { playlists, loading, createPlaylist, addTrackToPlaylist } = usePlaylists();
+  const { playlists, loading, createPlaylist, addTrackToPlaylist, refetch } = usePlaylists();
   const [showCreate, setShowCreate] = useState(false);
   const [newName, setNewName] = useState('');
   const [adding, setAdding] = useState<string | null>(null);
   const [added, setAdded] = useState<Set<string>>(new Set());
 
   useEffect(() => { setAdded(new Set()); }, [JSON.stringify(item)]);
+  useEffect(() => { if (open) void refetch(); }, [open, refetch]);
 
   const handleAdd = async (playlistId: string) => {
     setAdding(playlistId);
-    await addTrackToPlaylist(playlistId, item);
-    setAdded(prev => new Set(prev).add(playlistId));
+    const saved = await addTrackToPlaylist(playlistId, item);
+    if (saved) setAdded(prev => new Set(prev).add(playlistId));
     setAdding(null);
   };
 
@@ -46,8 +47,8 @@ const AddToPlaylistDialog = ({
     if (!newName.trim()) return;
     const playlist = await createPlaylist(newName.trim());
     if (playlist) {
-      await addTrackToPlaylist(playlist.id, item);
-      setAdded(prev => new Set(prev).add(playlist.id));
+      const saved = await addTrackToPlaylist(playlist.id, item);
+      if (saved) setAdded(prev => new Set(prev).add(playlist.id));
       setNewName('');
       setShowCreate(false);
     }

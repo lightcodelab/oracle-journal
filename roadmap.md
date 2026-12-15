@@ -1,5 +1,9 @@
 # Roadmap
 
+## Exact playlist audio selection
+- [x] Bind every audio button to its own recording and show its track name
+- [x] Verify second-recording saves, playlist playback, failure handling and regression tests
+
 ## Payment renewal safeguards
 - [x] Prevent duplicate signup and overlapping subscription checkouts
 - [x] Enforce 24-hour renewal grace and overdue billing-only login

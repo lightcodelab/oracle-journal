@@ -13,7 +13,7 @@ import ProfileDropdown from '@/components/ProfileDropdown';
 import PageBreadcrumb from '@/components/PageBreadcrumb';
 import ReflectionFooter from '@/components/temple/living/ReflectionFooter';
 import CourseSessionNav from '@/components/CourseSessionNav';
-import AddToPlaylistDialog from '@/components/AddToPlaylistDialog';
+import AddToPlaylistButton from '@/components/AddToPlaylistButton';
 import DOMPurify from 'dompurify';
 import { useAuth } from '@/hooks/useAuth';
 import { applyGuidedAudioTodoToHtml, applyGuidedAudioTodoToText } from '@/lib/guidedAudioTodo';
@@ -75,8 +75,6 @@ const DevotionLessonPage = () => {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [playlistDialogOpen, setPlaylistDialogOpen] = useState(false);
-  const [playlistAudioFileId, setPlaylistAudioFileId] = useState<string | undefined>();
   const [downloadingFileUrl, setDownloadingFileUrl] = useState<string | null>(null);
   const [submittingPrompts, setSubmittingPrompts] = useState(false);
   const [promptsSaved, setPromptsSaved] = useState(false);
@@ -557,15 +555,11 @@ const DevotionLessonPage = () => {
               legacyAudioUrl={lesson.audio_url}
               delayOffset={0.2}
               renderActions={(af) => (
-                <Button
-                  onClick={() => { setPlaylistAudioFileId(af.id || undefined); setPlaylistDialogOpen(true); }}
-                  variant="ghost"
-                  size="sm"
+                <AddToPlaylistButton
+                  title={`${lesson.title} — ${af.file_name}`}
+                  item={{ mediaKind: 'audio', lessonId: lesson.id, audioFileId: af.id || undefined }}
                   className="text-muted-foreground hover:text-foreground"
-                >
-                  <ListMusic className="w-4 h-4 mr-2" />
-                  Add to Playlist
-                </Button>
+                />
               )}
             />
           )}
@@ -809,15 +803,7 @@ const DevotionLessonPage = () => {
         </div>
       </div>
 
-      {/* Playlist Dialog */}
-      {lesson && (
-        <AddToPlaylistDialog
-          open={playlistDialogOpen}
-          onOpenChange={setPlaylistDialogOpen}
-          item={{ mediaKind: 'audio', lessonId: lesson.id, audioFileId: playlistAudioFileId }}
-          resourceTitle={lesson.title}
-        />
-      )}
+
     </div>
   );
 };

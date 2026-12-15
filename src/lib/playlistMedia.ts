@@ -43,3 +43,23 @@ export function playlistInsertColumns(item: PlaylistItemRef): Record<string, str
   }
   return row;
 }
+
+interface PlaylistAudioFile {
+  file_url: string;
+  file_name: string;
+}
+
+/** Never substitute the main teaching when an explicitly selected file is unavailable. */
+export function resolvePlaylistAudio(
+  title: string,
+  selectedId: string | null | undefined,
+  selected: PlaylistAudioFile | null | undefined,
+  legacyUrl: string | null | undefined,
+  files: PlaylistAudioFile[] = [],
+) {
+  const audio = selectedId ? selected : files.find(file => file.file_url === legacyUrl);
+  return {
+    title: `${title} — ${audio?.file_name || 'Audio'}`,
+    url: selectedId ? audio?.file_url || null : audio?.file_url || legacyUrl || null,
+  };
+}

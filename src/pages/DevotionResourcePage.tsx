@@ -10,7 +10,6 @@ import { Sparkles, Lock, ArrowUpRight, ArrowLeft, Play, Headphones, FileText, Do
 import { useTierAccess } from '@/hooks/useTierAccess';
 import { VimeoEmbed } from '@/components/VimeoEmbed';
 import ReflectionFooter from '@/components/temple/living/ReflectionFooter';
-import AddToPlaylistDialog from '@/components/AddToPlaylistDialog';
 import AddToPlaylistButton from '@/components/AddToPlaylistButton';
 import ResourceAudioPlayers from '@/components/ResourceAudioPlayers';
 import ShareButton from '@/components/ShareButton';
@@ -65,8 +64,6 @@ const DevotionResourcePage = () => {
   const [audioFiles, setAudioFiles] = useState<ResourceAudioFile[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
-  const [playlistDialogOpen, setPlaylistDialogOpen] = useState(false);
-  const [playlistAudioFileId, setPlaylistAudioFileId] = useState<string | undefined>();
   const isHealingSlug = !!slug?.startsWith('healing-');
   const { hasAccess, tierName, subscriptionStatus, loading: tierLoading } = useTierAccess();
 
@@ -745,14 +742,10 @@ const DevotionResourcePage = () => {
                       <p className="text-xs text-muted-foreground">Audio {idx + 1} of {audioFiles.length}</p>
                     </div>
                   </div>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => { setPlaylistAudioFileId(af.id); setPlaylistDialogOpen(true); }}
-                  >
-                    <ListMusic className="w-4 h-4 mr-2" />
-                    Add to Playlist
-                  </Button>
+                  <AddToPlaylistButton
+                    title={`${resource.title} — ${af.file_name}`}
+                    item={{ mediaKind: 'audio', resourceId: resource.id, audioFileId: af.id }}
+                  />
                 </div>
                 <audio controls controlsList="nodownload noplaybackrate" onContextMenu={(e) => e.preventDefault()} className="w-full">
                   <source src={getPublicUrl('healing-resource-images', af.file_url) || ''} type="audio/mpeg" />
@@ -782,14 +775,12 @@ const DevotionResourcePage = () => {
                     <p className="text-xs text-muted-foreground">Listen to this resource</p>
                   </div>
                 </div>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => { setPlaylistAudioFileId(undefined); setPlaylistDialogOpen(true); }}
-                >
-                  <ListMusic className="w-4 h-4 mr-2" />
-                  Add to Playlist
-                </Button>
+                <AddToPlaylistButton
+                  title={`${resource.title} — Audio`}
+                  item={isHealingSlug
+                    ? { mediaKind: 'audio', resourceId: resource.id }
+                    : { mediaKind: 'audio', contentResourceId: resource.id }}
+                />
               </div>
               <audio controls controlsList="nodownload noplaybackrate" onContextMenu={(e) => e.preventDefault()} className="w-full">
                 <source src={resource.secondary_audio_url} type="audio/mpeg" />
@@ -825,14 +816,12 @@ const DevotionResourcePage = () => {
                           <p className="text-xs text-muted-foreground">Listen to this resource</p>
                         </div>
                       </div>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => { setPlaylistAudioFileId(undefined); setPlaylistDialogOpen(true); }}
-                      >
-                        <ListMusic className="w-4 h-4 mr-2" />
-                        Add to Playlist
-                      </Button>
+                      <AddToPlaylistButton
+                        title={`${resource.title} — Audio`}
+                        item={isHealingSlug
+                          ? { mediaKind: 'audio', resourceId: resource.id }
+                          : { mediaKind: 'audio', contentResourceId: resource.id }}
+                      />
                     </div>
                     <audio controls controlsList="nodownload noplaybackrate" onContextMenu={(e) => e.preventDefault()} className="w-full">
                       <source src={fileUrl} type="audio/mpeg" />
@@ -940,17 +929,7 @@ const DevotionResourcePage = () => {
           />
         </motion.div>
 
-        {/* Playlist Dialog */}
-        {resource && (audioFiles.length > 0 || resource.secondary_audio_url || (resource.main_media_kind === 'file' && resource.main_media_file_url)) && (
-          <AddToPlaylistDialog
-            open={playlistDialogOpen}
-            onOpenChange={setPlaylistDialogOpen}
-            item={isHealingSlug
-              ? { mediaKind: 'audio', resourceId: resource.id, audioFileId: playlistAudioFileId }
-              : { mediaKind: 'audio', contentResourceId: resource.id }}
-            resourceTitle={resource.title}
-          />
-        )}
+
       </div>
     </div>
   );

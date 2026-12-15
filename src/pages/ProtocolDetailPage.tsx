@@ -490,6 +490,12 @@ const ProtocolDetailPage = () => {
               foreignKey="resource_id"
               legacyAudioUrl={resource.audio_file_url}
               delayOffset={0.22}
+              renderActions={(af) => (
+                <AddToPlaylistButton
+                  title={`${resource.title} — ${af.file_name}`}
+                  item={{ mediaKind: 'audio', resourceId: resource.id, audioFileId: af.id || undefined }}
+                />
+              )}
             />
           )}
 

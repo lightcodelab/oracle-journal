@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseVideoSource, playlistInsertColumns } from './playlistMedia';
+import { parseVideoSource, playlistInsertColumns, resolvePlaylistAudio } from './playlistMedia';
 
 describe('parseVideoSource', () => {
   it('reads Vimeo links and bare ids', () => {
@@ -28,5 +28,27 @@ describe('playlistInsertColumns', () => {
   it('stores videos without an audio file', () => {
     expect(playlistInsertColumns({ mediaKind: 'video', cardId: 'c', audioFileId: 'x' }))
       .toEqual({ media_kind: 'video', card_id: 'c' });
+  });
+  it('keeps both lesson audios distinct', () => {
+    expect(playlistInsertColumns({ mediaKind: 'audio', lessonId: 'l', audioFileId: 'clearing' }))
+      .toEqual({ media_kind: 'audio', lesson_id: 'l', lesson_audio_file_id: 'clearing' });
+    expect(playlistInsertColumns({ mediaKind: 'audio', lessonId: 'l', audioFileId: 'teaching' }).lesson_audio_file_id)
+      .toBe('teaching');
+  });
+});
+
+describe('resolvePlaylistAudio', () => {
+  const teaching = { file_url: 'teaching.mp3', file_name: 'The Teaching' };
+  const clearing = { file_url: 'clearing.mp3', file_name: 'The Energy Clearing' };
+  it('plays the selected second audio and appends its name', () => {
+    expect(resolvePlaylistAudio('Clearing Entities', 'second', clearing, teaching.file_url))
+      .toEqual({ title: 'Clearing Entities — The Energy Clearing', url: 'clearing.mp3' });
+  });
+  it('does not play the first audio if the selected recording is unavailable', () => {
+    expect(resolvePlaylistAudio('Clearing Entities', 'second', null, teaching.file_url).url).toBeNull();
+  });
+  it('names old main-audio entries without guessing a different recording', () => {
+    expect(resolvePlaylistAudio('Clearing Entities', null, null, teaching.file_url, [teaching, clearing]))
+      .toEqual({ title: 'Clearing Entities — The Teaching', url: 'teaching.mp3' });
   });
 });
