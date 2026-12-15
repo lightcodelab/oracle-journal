@@ -9,6 +9,8 @@ import { Button } from '@/components/ui/button';
 import { Sparkles, Lock, ArrowUpRight, ArrowLeft, DoorOpen } from 'lucide-react';
 import { useTierAccess } from '@/hooks/useTierAccess';
 import { useContentByLocation } from '@/hooks/useContentByLocation';
+import { useOnlineStatus } from '@/hooks/useOnlineStatus';
+import { ConnectionRequiredNotice, OfflineNotice } from '@/components/ConnectionRequiredNotice';
 import ResourceCard from '@/components/devotion/ResourceCard';
 
 interface LocationInfo {
@@ -24,6 +26,7 @@ const DevotionSectionPage = () => {
   const [locationInfo, setLocationInfo] = useState<LocationInfo | null>(null);
   const [locationLoading, setLocationLoading] = useState(true);
   const { hasAccess, tierName, subscriptionStatus, loading: tierLoading } = useTierAccess();
+  const online = useOnlineStatus();
 
   const canAccessDevotion = true; // MembershipGate decides: full access or look-only preview
   const isActiveMember = subscriptionStatus === 'active' || subscriptionStatus === 'trialing';
@@ -198,6 +201,9 @@ const DevotionSectionPage = () => {
         </motion.div>
 
         {/* Content Grid */}
+        {resources.length > 0 && (
+          <ConnectionRequiredNotice className="mb-6 max-w-2xl mx-auto" />
+        )}
         {contentLoading ? (
           <div className="flex items-center justify-center py-16">
             <div className="animate-pulse text-primary font-serif">
@@ -206,7 +212,11 @@ const DevotionSectionPage = () => {
           </div>
         ) : error ? (
           <div className="text-center py-16 text-muted-foreground">
-            <p>Unable to load content. Please try again later.</p>
+            {online ? (
+              <p>Unable to load content. Please try again later.</p>
+            ) : (
+              <OfflineNotice />
+            )}
           </div>
         ) : resources.length === 0 ? (
           <motion.div
@@ -214,12 +224,18 @@ const DevotionSectionPage = () => {
             animate={{ opacity: 1 }}
             className="text-center py-16"
           >
-            <p className="text-muted-foreground font-sans">
-              Content for this section is coming soon.
-            </p>
-            <p className="text-sm text-muted-foreground mt-2">
-              Check back later for new resources.
-            </p>
+            {online ? (
+              <>
+                <p className="text-muted-foreground font-sans">
+                  This section is still being prepared.
+                </p>
+                <p className="text-sm text-muted-foreground mt-2">
+                  Check back later for new resources.
+                </p>
+              </>
+            ) : (
+              <OfflineNotice />
+            )}
           </motion.div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

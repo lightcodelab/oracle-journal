@@ -2,9 +2,12 @@ import { useMemo } from "react";
 import { motion } from "framer-motion";
 import ResourceCard from "@/components/devotion/ResourceCard";
 import { useRemembranceCourses } from "@/hooks/useRemembranceCourses";
+import { useOnlineStatus } from "@/hooks/useOnlineStatus";
+import { ConnectionRequiredNotice, OfflineNotice } from "@/components/ConnectionRequiredNotice";
 
 export function BecomingCoursesSection({ limit, mobileLimit }: { limit?: number; mobileLimit?: number }) {
   const { courses, loading, error, isAdmin } = useRemembranceCourses();
+  const online = useOnlineStatus();
   // With a limit (home page strip), show a random selection that stays put for this visit.
   const visibleCourses = useMemo(() => {
     if (typeof limit !== "number") return courses;
@@ -25,23 +28,37 @@ export function BecomingCoursesSection({ limit, mobileLimit }: { limit?: number;
   }
 
   if (error) {
-    return <p className="py-12 text-center text-muted-foreground">Unable to load courses. Please try again later.</p>;
+    return (
+      <div className="py-12 text-center text-muted-foreground">
+        {online ? (
+          <p>Unable to load courses. Please try again later.</p>
+        ) : (
+          <OfflineNotice />
+        )}
+      </div>
+    );
   }
 
   if (courses.length === 0) {
     return (
       <div className="py-12 text-center text-muted-foreground">
-        <p>Courses for this Door are coming soon.</p>
+        {online ? (
+          <p>This section is still being prepared.</p>
+        ) : (
+          <OfflineNotice />
+        )}
       </div>
     );
   }
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"
-    >
+    <>
+      <ConnectionRequiredNotice className="mb-6 max-w-2xl mx-auto" />
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"
+      >
       {visibleCourses.map((course, index) => (
         <ResourceCard
           key={course.id}
@@ -52,6 +69,7 @@ export function BecomingCoursesSection({ limit, mobileLimit }: { limit?: number;
           className={typeof mobileLimit === "number" && index >= mobileLimit ? "hidden md:block" : undefined}
         />
       ))}
-    </motion.div>
+      </motion.div>
+    </>
   );
 }

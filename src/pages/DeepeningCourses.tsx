@@ -9,6 +9,8 @@ import { Button } from '@/components/ui/button';
 import { Sparkles, Lock, ArrowUpRight, ArrowLeft, DoorOpen } from 'lucide-react';
 import { useTierAccess } from '@/hooks/useTierAccess';
 import { useContentByLocation } from '@/hooks/useContentByLocation';
+import { useOnlineStatus } from '@/hooks/useOnlineStatus';
+import { ConnectionRequiredNotice, OfflineNotice } from '@/components/ConnectionRequiredNotice';
 import ResourceCard from '@/components/devotion/ResourceCard';
 import { DoorHeader } from '@/components/temple/DoorHeader';
 import companionCoursesHeader from '@/assets/companion-courses-header.png.asset.json';
@@ -21,6 +23,7 @@ const DeepeningCourses = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const { hasAccess, tierName, subscriptionStatus, loading: tierLoading } = useTierAccess();
+  const online = useOnlineStatus();
 
   const canAccessRemembrance = hasAccess('remembrance');
   const isActiveMember = subscriptionStatus === 'active' || subscriptionStatus === 'trialing';
@@ -137,13 +140,20 @@ const DeepeningCourses = () => {
           />
         </div>
 
+        {resources.length > 0 && (
+          <ConnectionRequiredNotice className="mb-6 max-w-2xl mx-auto" />
+        )}
         {contentLoading ? (
           <div className="flex items-center justify-center py-16">
             <div className="animate-pulse text-primary font-serif">Loading courses...</div>
           </div>
         ) : error ? (
           <div className="text-center py-16 text-muted-foreground">
-            <p>Unable to load courses. Please try again later.</p>
+            {online ? (
+              <p>Unable to load courses. Please try again later.</p>
+            ) : (
+              <OfflineNotice />
+            )}
           </div>
         ) : resources.length === 0 ? (
           <motion.div
@@ -151,8 +161,14 @@ const DeepeningCourses = () => {
             animate={{ opacity: 1 }}
             className="text-center py-16"
           >
-            <p className="text-muted-foreground font-sans">Companion courses are coming soon.</p>
-            <p className="text-sm text-muted-foreground mt-2">Check back later for new courses.</p>
+            {online ? (
+              <>
+                <p className="text-muted-foreground font-sans">This section is still being prepared.</p>
+                <p className="text-sm text-muted-foreground mt-2">Check back later for new courses.</p>
+              </>
+            ) : (
+              <OfflineNotice />
+            )}
           </motion.div>
         ) : (
           <div className={resources.length === 1

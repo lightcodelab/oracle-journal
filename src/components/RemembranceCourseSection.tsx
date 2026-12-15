@@ -1,9 +1,12 @@
 import { motion } from "framer-motion";
 import { useRemembranceCourses } from "@/hooks/useRemembranceCourses";
+import { useOnlineStatus } from "@/hooks/useOnlineStatus";
+import { ConnectionRequiredNotice, OfflineNotice } from "@/components/ConnectionRequiredNotice";
 import ResourceCard from "@/components/devotion/ResourceCard";
 
 const RemembranceCourseSection = () => {
   const { courses, loading, error, isAdmin } = useRemembranceCourses();
+  const online = useOnlineStatus();
 
   // Don't render if no courses and not admin (nothing to show)
   if (!loading && courses.length === 0 && !isAdmin) {
@@ -44,6 +47,9 @@ const RemembranceCourseSection = () => {
       </motion.div>
 
       {/* Content Grid */}
+      {courses.length > 0 && (
+        <ConnectionRequiredNotice className="mb-6 max-w-2xl mx-auto" />
+      )}
       {loading ? (
         <div className="flex items-center justify-center py-12">
           <div className="animate-pulse text-primary font-serif">
@@ -52,7 +58,11 @@ const RemembranceCourseSection = () => {
         </div>
       ) : error ? (
         <div className="text-center py-12 text-muted-foreground">
-          <p>Unable to load courses. Please try again later.</p>
+          {online ? (
+            <p>Unable to load courses. Please try again later.</p>
+          ) : (
+            <OfflineNotice />
+          )}
         </div>
       ) : courses.length === 0 ? (
         <motion.div
@@ -60,12 +70,18 @@ const RemembranceCourseSection = () => {
           animate={{ opacity: 1 }}
           className="text-center py-12"
         >
-          <p className="text-muted-foreground font-sans">
-            Courses for this section are coming soon.
-          </p>
-          <p className="text-sm text-muted-foreground mt-2">
-            Check back later for new content.
-          </p>
+          {online ? (
+            <>
+              <p className="text-muted-foreground font-sans">
+                This section is still being prepared.
+              </p>
+              <p className="text-sm text-muted-foreground mt-2">
+                Check back later for new content.
+              </p>
+            </>
+          ) : (
+            <OfflineNotice />
+          )}
         </motion.div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">

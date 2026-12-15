@@ -1,18 +1,25 @@
 import { motion } from "framer-motion";
 import { useRitesCourses } from "@/hooks/useRitesCourses";
+import { useOnlineStatus } from "@/hooks/useOnlineStatus";
+import { ConnectionRequiredNotice, OfflineNotice } from "@/components/ConnectionRequiredNotice";
 import ResourceCard from "@/components/devotion/ResourceCard";
 import type { ContentResource } from "@/hooks/useContentByLocation";
 
 
 const RitesOfRemembranceSection = () => {
   const { courses, loading, error, isAdmin } = useRitesCourses();
+  const online = useOnlineStatus();
 
   if (!loading && courses.length === 0 && !isAdmin) {
     return (
       <div className="text-center py-12">
-        <p className="text-muted-foreground font-sans">
-          Coming soon.
-        </p>
+        {online ? (
+          <p className="text-muted-foreground font-sans">
+            This section is still being prepared.
+          </p>
+        ) : (
+          <OfflineNotice />
+        )}
       </div>
     );
   }
@@ -23,6 +30,9 @@ const RitesOfRemembranceSection = () => {
       animate={{ opacity: 1 }}
       className="w-full"
     >
+      {courses.length > 0 && (
+        <ConnectionRequiredNotice className="mb-6 max-w-2xl mx-auto" />
+      )}
       {loading ? (
         <div className="flex items-center justify-center py-12">
           <div className="animate-pulse text-primary font-serif">
@@ -31,7 +41,11 @@ const RitesOfRemembranceSection = () => {
         </div>
       ) : error ? (
         <div className="text-center py-12 text-muted-foreground">
-          <p>Unable to load rites. Please try again later.</p>
+          {online ? (
+            <p>Unable to load rites. Please try again later.</p>
+          ) : (
+            <OfflineNotice />
+          )}
         </div>
       ) : courses.length === 0 ? (
         <motion.div
@@ -39,12 +53,18 @@ const RitesOfRemembranceSection = () => {
           animate={{ opacity: 1 }}
           className="text-center py-12"
         >
-          <p className="text-muted-foreground font-sans">
-            Rites for this section are coming soon.
-          </p>
-          <p className="text-sm text-muted-foreground mt-2">
-            Check back later for new content.
-          </p>
+          {online ? (
+            <>
+              <p className="text-muted-foreground font-sans">
+                This section is still being prepared.
+              </p>
+              <p className="text-sm text-muted-foreground mt-2">
+                Check back later for new content.
+              </p>
+            </>
+          ) : (
+            <OfflineNotice />
+          )}
         </motion.div>
       ) : courses.length === 1 ? (
         <div className="flex justify-center w-full">
