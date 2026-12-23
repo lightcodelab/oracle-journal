@@ -14,7 +14,13 @@ import { normalizeSignupEmail, signupReturnedExistingIdentity } from "@/lib/sign
 import templeBannerAsset from "@/assets/homepage-banner.webp.asset.json";
 const templeBanner = templeBannerAsset.url;
 
-const Auth = ({ membershipSignup = false }: { membershipSignup?: boolean }) => {
+const Auth = ({
+  membershipSignup = false,
+  membershipOfferTier,
+}: {
+  membershipSignup?: boolean;
+  membershipOfferTier?: string;
+}) => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
@@ -22,6 +28,7 @@ const Auth = ({ membershipSignup = false }: { membershipSignup?: boolean }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [forgotMode, setForgotMode] = useState(false);
   const [resetEmailSent, setResetEmailSent] = useState(false);
+  const [membershipSignIn, setMembershipSignIn] = useState(false);
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { toast } = useToast();
@@ -29,7 +36,7 @@ const Auth = ({ membershipSignup = false }: { membershipSignup?: boolean }) => {
   // Get redirect URL and mode from query params. Preference order:
   //   1. explicit ?redirect=/some/path (user tried to open a protected route)
   //   2. sessionStorage.postLoginRedirect (saved intended destination)
-  //   3. /temple (default for signed-in users)
+  //   3. /temple (default for signed-in users; / for the embedded joining form)
   const queryRedirect = searchParams.get("redirect");
   const savedRedirect =
     typeof window !== "undefined"
@@ -40,22 +47,29 @@ const Auth = ({ membershipSignup = false }: { membershipSignup?: boolean }) => {
     (savedRedirect && savedRedirect.startsWith("/") && savedRedirect !== "/"
       ? savedRedirect
       : null);
-  const redirectTo = rawRedirectCandidate || "/temple";
+  const redirectTo = membershipSignup ? "/" : rawRedirectCandidate || "/temple";
   const mode = searchParams.get("mode"); // 'signup' for trial flow, otherwise login-only
   const priceId = searchParams.get("priceId"); // For trial checkout
   
-  const isSignupMode = membershipSignup || mode === "signup";
+  const isSignupMode = !membershipSignIn && (membershipSignup || mode === "signup");
+
+  const rememberMembershipCheckout = () => {
+    if (!membershipSignup) return;
+    sessionStorage.setItem("pendingCheckoutOffer", membershipOfferTier || "current");
+    sessionStorage.setItem("pendingCheckoutCadence", "monthly");
+  };
 
   const handleGoogleSignIn = async () => {
     setLoading(true);
+    rememberMembershipCheckout();
     try {
       // Store trial info for after OAuth
       if (isSignupMode && priceId) {
         sessionStorage.setItem("pendingTrialPriceId", priceId);
       }
       
-      // OAuth redirect must land the user inside the app, not on the public
-      // sales page. Default to /temple when no explicit destination is set.
+      // Ordinary OAuth returns to its intended app destination. The embedded
+      // joining form returns to / so its saved intention can resume payment.
       const oauthRedirect = `${window.location.origin}${redirectTo}`;
       const { error } = await lovable.auth.signInWithOAuth("google", {
         redirect_uri: oauthRedirect,
@@ -80,6 +94,7 @@ const Auth = ({ membershipSignup = false }: { membershipSignup?: boolean }) => {
 
   const handleAppleSignIn = async () => {
     setLoading(true);
+    rememberMembershipCheckout();
     try {
       // Store trial info for after OAuth
       if (isSignupMode && priceId) {
@@ -109,6 +124,13 @@ const Auth = ({ membershipSignup = false }: { membershipSignup?: boolean }) => {
   };
 
   useEffect(() => {
+    // A direct visit to the ordinary sign-in page is not a request to join.
+    // Clear any abandoned joining intention; the sales-page signup mode keeps it.
+    if (!membershipSignup && mode !== "signup" && !priceId) {
+      sessionStorage.removeItem("pendingCheckoutOffer");
+      sessionStorage.removeItem("pendingCheckoutCadence");
+    }
+
     // Check if user is already logged in
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (session) {
@@ -217,6 +239,7 @@ const Auth = ({ membershipSignup = false }: { membershipSignup?: boolean }) => {
       if (priceId) {
         sessionStorage.setItem("pendingTrialPriceId", priceId);
       }
+      rememberMembershipCheckout();
       
       const { data, error } = await supabase.auth.signUp({
         email: normalizeSignupEmail(email),
@@ -231,9 +254,12 @@ const Auth = ({ membershipSignup = false }: { membershipSignup?: boolean }) => {
 
       if (error || signupReturnedExistingIdentity(data.user)) {
         if (signupReturnedExistingIdentity(data.user) || error?.message.includes("already registered") || error?.code === "user_already_exists") {
+          if (membershipSignup) setMembershipSignIn(true);
           toast({
             title: "Account exists",
-            description: "This email is already registered. Please sign in instead.",
+            description: membershipSignup
+              ? "This email already has an account. Sign in below to continue to payment."
+              : "This email is already registered. Please sign in instead.",
             variant: "destructive",
           });
         } else {
@@ -318,6 +344,7 @@ const Auth = ({ membershipSignup = false }: { membershipSignup?: boolean }) => {
     setLoading(true);
 
     try {
+      rememberMembershipCheckout();
       const { error } = await supabase.auth.signInWithPassword({
         email,
         password,
@@ -444,6 +471,8 @@ const Auth = ({ membershipSignup = false }: { membershipSignup?: boolean }) => {
                     <span className="block font-medium text-foreground">Step 1 of 2: create your login</span>
                     <span className="block">Enter your name, email and a password you'll remember. Next, you'll go straight to our secure payment page (Step 2) to start your membership. Your account is only used to sign you in to The Temple.</span>
                   </>
+                : membershipSignup
+                ? "Sign in to continue to secure payment and start your membership."
                 : "Sign in to your account"
               }
             </CardDescription>
@@ -569,7 +598,7 @@ const Auth = ({ membershipSignup = false }: { membershipSignup?: boolean }) => {
                   Already have an account?{" "}
                   <button 
                     type="button"
-                    onClick={() => navigate("/auth")}
+                    onClick={() => membershipSignup ? setMembershipSignIn(true) : navigate("/auth")}
                     className="text-primary-strong hover:underline"
                   >
                     Sign in
@@ -626,7 +655,7 @@ const Auth = ({ membershipSignup = false }: { membershipSignup?: boolean }) => {
                   className="w-full"
                   disabled={loading}
                 >
-                  {loading ? "Signing in..." : "Sign In"}
+                  {loading ? "Signing in..." : membershipSignup ? "Sign In & Continue to Payment" : "Sign In"}
                 </Button>
                 
                 <SocialAuthButtons />
@@ -635,10 +664,10 @@ const Auth = ({ membershipSignup = false }: { membershipSignup?: boolean }) => {
                   Don't have an account?{" "}
                   <button 
                     type="button"
-                    onClick={() => navigate("/")}
+                    onClick={() => membershipSignup ? setMembershipSignIn(false) : navigate("/")}
                     className="text-primary-strong hover:underline"
                   >
-                    View memberships
+                    {membershipSignup ? "Create your account" : "View memberships"}
                   </button>
                 </p>
               </form>

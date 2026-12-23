@@ -1,5 +1,9 @@
 # Roadmap
 
+## Manual member joining flow
+- [x] Let an existing manually added member sign in on the joining form and continue to payment
+- [x] Keep ordinary sign-in directed to the Temple and verify both paths without completing a payment
+
 ## Exact playlist audio selection
 - [x] Bind every audio button to its own recording and show its track name
 - [x] Verify second-recording saves, playlist playback, failure handling and regression tests

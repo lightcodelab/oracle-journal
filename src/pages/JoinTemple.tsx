@@ -14,6 +14,7 @@ import { AdminEditableImage } from "@/components/admin/AdminEditableImage";
 import { FreeReadingCard } from "@/components/temple/FreeReadingCard";
 import { GuidesBio } from "@/components/temple/GuidesBio";
 import heroImage from "@/assets/landing-page-banner-v2.webp";
+import { getJoinPostAuthAction } from "@/lib/joinMembershipFlow";
 
 type Offer = { tier: string; currency: string; unit_amount_cents: number | null; checkout_available: boolean };
 const features = [
@@ -36,6 +37,7 @@ export default function JoinTemple() {
   const [offer, setOffer] = useState<Offer | null>(null);
   const [loading, setLoading] = useState(true);
   const [checkingOut, setCheckingOut] = useState(false);
+  const [joinCheckoutPending, setJoinCheckoutPending] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -43,10 +45,6 @@ export default function JoinTemple() {
       if (!active) return;
       const current = data as unknown as Offer | null;
       setOffer(current);
-      if (current?.checkout_available && current.unit_amount_cents === 3500 && current.currency.toLowerCase() === "aud") {
-        sessionStorage.setItem("pendingCheckoutOffer", current.tier);
-        sessionStorage.setItem("pendingCheckoutCadence", "monthly");
-      }
       setLoading(false);
     });
     return () => { active = false; };
@@ -62,20 +60,6 @@ export default function JoinTemple() {
     ]).then(([a, b]) => { if (active) setWasManual((a.count ?? 0) + (b.count ?? 0) > 0); });
     return () => { active = false; };
   }, [user]);
-
-  // Members and admins are sent into the app, as on the old sales page;
-  // signed-in visitors who are not yet members stay here so they can read
-  // it and check out. A saved destination from the sign-in flow wins.
-  useEffect(() => {
-    if (authLoading || memberLoading || !user) return;
-    const saved = sessionStorage.getItem("postLoginRedirect");
-    if (saved && saved.startsWith("/") && saved !== "/") {
-      sessionStorage.removeItem("postLoginRedirect");
-      navigate(saved, { replace: true });
-      return;
-    }
-    if (hasFullTempleAccess) navigate("/temple", { replace: true });
-  }, [authLoading, memberLoading, user, hasFullTempleAccess, navigate]);
 
   const available = offer?.checkout_available && offer.unit_amount_cents === 3500 && offer.currency.toLowerCase() === "aud";
   const checkout = async () => {
@@ -96,6 +80,36 @@ export default function JoinTemple() {
     }
   };
 
+  // Only an explicit choice on the joining form resumes checkout. This must
+  // run before the full-access redirect: manual access opens the Temple, but
+  // does not mean its owner declined to become a paying member.
+  useEffect(() => {
+    if (authLoading || memberLoading || !user) return;
+    const saved = sessionStorage.getItem("postLoginRedirect");
+    const action = getJoinPostAuthAction({
+      pendingCheckout: Boolean(sessionStorage.getItem("pendingCheckoutOffer")),
+      savedRedirect: saved,
+      hasFullTempleAccess,
+    });
+
+    if (action.type === "checkout") {
+      if (loading || joinCheckoutPending) return;
+      sessionStorage.removeItem("pendingCheckoutOffer");
+      sessionStorage.removeItem("pendingCheckoutCadence");
+      setJoinCheckoutPending(true);
+      void checkout();
+      return;
+    }
+    if (action.type === "navigate") {
+      if (saved === action.path) sessionStorage.removeItem("postLoginRedirect");
+      navigate(action.path, { replace: true });
+    }
+    // The checkout function belongs to this render's selected offer. The
+    // pending-intent guard prevents a manual member being sent to /temple
+    // while the payment page is opening.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authLoading, memberLoading, loading, user, hasFullTempleAccess, joinCheckoutPending, navigate]);
+
   return (
     <section id="top" className="light-theme min-h-screen bg-background text-foreground">
       {/* Same quiet threshold header as the /home sales page. */}
@@ -114,7 +128,11 @@ export default function JoinTemple() {
             {user ? (
               <ProfileDropdown />
             ) : (
-              <Button size="default" onClick={() => navigate("/auth")}>
+              <Button size="default" onClick={() => {
+                sessionStorage.removeItem("pendingCheckoutOffer");
+                sessionStorage.removeItem("pendingCheckoutCadence");
+                navigate("/auth");
+              }}>
                 Sign in
               </Button>
             )}
@@ -186,7 +204,7 @@ export default function JoinTemple() {
             <div><p className="text-sm text-muted-foreground">The $35 monthly offer is not currently available.</p><Button asChild variant="outline" className="mt-4"><Link to="/#membership">View current membership</Link></Button></div>
           ) : user ? (
             <><p className="mb-5 font-serif text-xl leading-snug">{wasManual ? "We are so happy you love The Temple so much and want to continue using it." : "Welcome back, we can't wait to see you inside The Temple."}</p><Button size="lg" className="w-full" disabled={checkingOut} onClick={checkout}>{checkingOut ? "Opening payment page…" : "Join The Temple"}</Button><p className="mt-3 text-center text-xs text-muted-foreground">Continue to secure payment with Stripe.</p></>
-          ) : <Auth membershipSignup />}
+          ) : <Auth membershipSignup membershipOfferTier={offer?.tier} />}
         </div>
       </div>
       <FreeReadingCard />
