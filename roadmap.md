@@ -120,3 +120,4 @@
 - [x] Show the connection line when the device is offline; keep a "still being prepared" line when a section truly has no content
 - [x] Cover Remembrance and Devotion section pages, Rites, Alchemy courses, Becoming courses and Companion Courses
 - [x] Verify offline and empty states in the preview: standing note on sections with content, "still being prepared" when empty, connection line when offline
+- [x] Re-open the $35 AUD monthly founding offer with no end date
